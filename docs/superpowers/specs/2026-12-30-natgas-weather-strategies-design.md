@@ -62,3 +62,19 @@ No second redesign of any gas strategy will be made on this data.
 ## Steady sample size (fixed 2026-12-30, before tuning)
 Quotes come from a fixed random order of city-days (seed 7). Tuning and held-back scoring use the first 500 complete
 city-days, about two thirds of them before 2026. The sample is not extended in response to results.
+
+## Revision 2: continued search (2026-12-30, at the user's request; written before results)
+This replaces the "no second redesign" rule. Searching until something passes finds luck, so:
+- Every idea gets a stated reason and a small fixed grid here before it is run, and stays listed after it fails.
+- The luck limit is 10% divided by the number of ideas tried so far on that market (gas: 3 already tried).
+- 2025-2026 gas data has now been scored for three ideas, and monthly UNG averages were viewed over all years, so it
+  is weaker evidence than before. Passing earns paper trading only; real money needs new, future data.
+
+| # | Market | Idea | Reason it could work | Grid |
+|---|---|---|---|---|
+| 1-3 | Gas | follow/fade revisions; UNG decay; option spreads | see above | all dropped |
+| 4 | Gas | "Open": trade UNG open to close on the change between yesterday's 13Z and today's 07Z forecast | prices move with forecasts the same day; some of it may come after the open | threshold 0.5/1.0/1.5, follow or fade |
+| 5 | Kalshi | Steady: forecast model against price | model may be better calibrated than the crowd | edge x model weight, 12 versions |
+| 6 | Kalshi | "Longshot": sell buckets priced cheaply | bettors tend to overpay for unlikely outcomes | highest price sold 0.10/0.20/0.30 |
+
+Idea 4: 2-sigma one-day sizing on the $100 budget, same UNG costs as before. Tuning before 2025, minimum 30 trades.
