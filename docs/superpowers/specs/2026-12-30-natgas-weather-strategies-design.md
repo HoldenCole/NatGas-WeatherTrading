@@ -136,3 +136,10 @@ at decision time, pay the taker fee, at most one trade per city-day, $50 risk, 2
 Best version by t with at least 30 trades; tuning t of 2; luck at most 2% (five Kalshi ideas); held-back profit with t of
 at least 1. Luck test: outcomes redrawn from the quoted prices, separately at each decision time.
 If this fails the search on past Kalshi prices ends.
+
+Idea 9 result: dropped on the tuning months. Best version (18:00, 3c edge, full model weight) +$749 in 109 trades,
+t 1.23 (needed 2), luck 26% (limit 2%); 13 of 18 versions made money. The model matched official lows well, but Kalshi's
+prices were more accurate at all three times (mean squared error 0.038/0.036/0.032 against 0.048/0.043/0.039).
+Not scored from July 2026. Two input mistakes (forecast start, peak-wind notes) were fixed before any price was scored.
+
+The search on past Kalshi prices ends here, as registered: nine ideas, none passed.

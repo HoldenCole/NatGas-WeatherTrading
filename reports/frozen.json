@@ -115,5 +115,22 @@
       "t": 0.59
     },
     "luck": 0.793
+  },
+  "sameday": {
+    "params": {
+      "hour": 18,
+      "min_edge": 0.03,
+      "model_weight": 1.0
+    },
+    "tuning": {
+      "trades": 109.0,
+      "pnl": 749.36,
+      "return": 0.1499,
+      "win": 0.422,
+      "max_dd": -350.55,
+      "sharpe": 1.51,
+      "t": 1.23
+    },
+    "luck": 0.263
   }
 }
