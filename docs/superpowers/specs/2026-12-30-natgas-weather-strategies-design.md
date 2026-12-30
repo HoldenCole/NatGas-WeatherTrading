@@ -44,3 +44,17 @@ One research base for natural gas and weather, with three strategies on top: ste
 - **Regular strategy uses UNG shares when one micro contract exceeds the $100 risk budget.** UNG carries roll cost and an expense ratio, both already in its price history.
 - Fills are assumed at the ask/bid, never at the midpoint.
 - The held-back period is fixed before any strategy result is viewed, and is scored once.
+
+## Revision 1 (2026-12-30, written before its results and before any held-back scoring)
+Tuning-period results only: following or fading forecast revisions did not reach t = 2 in any of 36 versions, and
+all 16 option-spread versions lost money. Forecast changes are priced the same day.
+
+One replacement for the regular strategy, "decay": short UNG to collect its futures-roll cost, with storage and
+winter as filters. Same capital, risk per trade, stop, cost and verdict rules.
+- Grid (8 versions): hold 5 or 10 trading days; only when storage is above its five-year average, or always;
+  skip November-February entries, or not.
+- Tuning years 2015-2024 (storage averages start in 2015). Held-back period unchanged: from 2025-01-01.
+- Luck test: the same grid on UNG returns whose sign is flipped at random in 20-day blocks.
+- Short UNG can lose more than planned in a price spike; the stop limits further trades, not the size of a gap.
+
+No second redesign of any gas strategy will be made on this data.
