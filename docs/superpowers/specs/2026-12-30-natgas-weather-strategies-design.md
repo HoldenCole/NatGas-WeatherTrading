@@ -123,3 +123,16 @@ against the idea; as a cross-check, all resting orders behind the 235,511 contra
 hours lost 1.0c per contract before July (t -0.6), so a kinder rule would not rescue it. Not scored from July 2026.
 Correction: the first run used the daily-highs cutoff (1 January) by mistake and saw only December 2025. The cutoff
 was corrected to the registered 1 July and the run repeated; the rules and versions did not change.
+
+| # | Market | Idea | Reason it could work | Grid |
+|---|---|---|---|---|
+| 9 | Kalshi | "Same day": trade daily lows during the day itself, from airport readings | by late morning the low has usually happened and is public; prices may be slow to reflect it, or misjudge the evening | decide at 10:00/14:00/18:00 local standard time; edge 3/6/10c; model weight 0.5/1: 18 versions |
+
+Idea 9 rules, written before its prices were downloaded: the same 500 city-days as idea 7, tuning before 1 July 2026,
+held back from then (still never scored). Model: lowest airport reading so far today (hourly reports plus their 6-hour
+minimums), the 13Z forecast for the rest of the local-standard day, and that station's own past differences between
+airport readings and the official low, using results up to two days earlier. Buy the best side at the hourly closing ask
+at decision time, pay the taker fee, at most one trade per city-day, $50 risk, 200 contracts, held to settlement.
+Best version by t with at least 30 trades; tuning t of 2; luck at most 2% (five Kalshi ideas); held-back profit with t of
+at least 1. Luck test: outcomes redrawn from the quoted prices, separately at each decision time.
+If this fails the search on past Kalshi prices ends.

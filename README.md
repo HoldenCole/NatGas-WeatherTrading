@@ -17,6 +17,7 @@ To pass, a strategy needs a tuning t-statistic of 2, a luck probability of at mo
 | Steady, idea 6: sell cheap "longshot" ranges | +$11, t 0.0 | not scored | drop |
 | Steady, idea 7: the first idea on daily lows, a newer market | +$255, t 0.5, luck 34% | not scored | drop |
 | Steady, idea 8: earn the gap on daily lows with resting orders | +$34, t 0.6, luck 79% | not scored | drop |
+| Steady, idea 9: daily lows during the day, from airport readings | downloading | | pending |
 
 ## What the data shows
 - Gas prices react to forecast changes the same day (correlation 0.22) and almost not at all the next day (0.02).

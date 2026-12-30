@@ -160,7 +160,42 @@ def build_trades(kind="low", min_gap=0.03) -> pd.DataFrame:
     return df
 
 
+DAY_HOURS = (10, 14, 18)      # decision times on the day itself, local standard time
+
+
+def day_quotes(ticker: str, date: pd.Timestamp, offset: int) -> list[dict]:
+    """Last hourly quote at or before each decision time, from one request covering 06:00 to 18:00."""
+    midnight = int((date.tz_localize("UTC") - pd.Timedelta(hours=offset)).timestamp())
+    start, end = midnight + 6 * 3600, midnight + max(DAY_HOURS) * 3600
+    body = json.loads(get(f"{API}/historical/markets/{ticker}/candlesticks", RAW / "kalshi" / "day" / f"{ticker}.json",
+                          PACE, {"start_ts": start, "end_ts": end, "period_interval": 60}))
+    rows = []
+    for h in DAY_HOURS:
+        past = [c for c in body.get("candlesticks", []) if c["end_period_ts"] <= midnight + h * 3600]
+        pick = lambda side: float(side.get("close_dollars") or side.get("close") or "nan")
+        rows.append({"ticker": ticker, "hour": h, "yes_bid": pick(past[-1]["yes_bid"]) if past else 0.0,
+                     "yes_ask": pick(past[-1]["yes_ask"]) if past else 1.0})
+    return rows
+
+
+def build_day_quotes() -> pd.DataFrame:
+    q = pd.read_csv(PROCESSED / "kalshi_low_quotes.csv")[["ticker"]].merge(
+        pd.read_csv(PROCESSED / "kalshi_low_markets.csv", parse_dates=["date"]), on="ticker")
+    rows = []
+    for n, r in enumerate(q.itertuples()):
+        rows += day_quotes(r.ticker, r.date, LOWS[r.series][1])
+        if n % 200 == 0:
+            print(n, "of", len(q), "markets", time.strftime("%H:%M:%S"), flush=True)
+    df = pd.DataFrame(rows)
+    df.to_csv(PROCESSED / "kalshi_low_day_quotes.csv", index=False)
+    print("done", len(df), flush=True)
+    return df
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "day":
+        build_day_quotes()
+        sys.exit()
     if sys.argv[1] == "trades":
         build_trades(*sys.argv[2:3])
     else:
