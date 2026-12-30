@@ -18,7 +18,7 @@ import numpy as np
 import pandas as pd
 
 from .backtest import apply_stop, summary
-from .config import CAPITAL, GAS_HOLDOUT, KALSHI_HOLDOUT, PROCESSED, ROOT, STOP_LOSS
+from .config import CAPITAL, GAS_HOLDOUT, KALSHI_HOLDOUT, LOWS_HOLDOUT, PROCESSED, ROOT, STOP_LOSS
 from .features import daily_features, overnight_revision, storage_nowcast
 from .highrisk import highrisk_trades
 from .regular import decay_trades, open_trades, regular_trades
@@ -26,15 +26,15 @@ from .steady import calibrate, longshot_trades, redraw_outcomes, score_markets, 
 
 REPORTS = ROOT / "reports"
 MIN_TRADES = 30
-IDEAS_TRIED = {"gas": 4, "kalshi": 2}      # raise this with every new idea: it tightens the luck limit
-KALSHI = ("steady", "longshot")
+IDEAS_TRIED = {"gas": 4, "kalshi": 3}      # raise this with every new idea: it tightens the luck limit
+KALSHI = ("steady", "longshot", "lows")
 
 
 def luck_limit(name: str) -> float:
     return 0.10 / IDEAS_TRIED["kalshi" if name in KALSHI else "gas"]
 
 
-SLEEVE = {"decay": "regular", "open": "regular", "longshot": "steady"}      # the redesigned regular strategy uses the same capital
+SLEEVE = {"decay": "regular", "open": "regular", "longshot": "steady", "lows": "steady"}      # the redesigned regular strategy uses the same capital
 
 
 def load(name, *dates, index=None):
@@ -90,6 +90,7 @@ GRIDS = {
     "steady": [dict(min_edge=e, model_weight=w)
                for e, w in itertools.product([0.03, 0.06, 0.10, 0.15], [0.3, 0.6, 1.0])],
 }
+GRIDS["lows"] = GRIDS["steady"]
 
 
 def run(name: str, data: pd.DataFrame, p: dict) -> pd.DataFrame:
@@ -165,16 +166,17 @@ def kalshi_luck(name: str, data: pd.DataFrame, observed_t: float, runs: int = 10
 
 
 DATA = {"open": open_features, "decay": decay_features, "regular": gas_features, "highrisk": gas_features, "steady": lambda: steady_data(),
-        "longshot": lambda: steady_data()}
+        "longshot": lambda: steady_data(), "lows": lambda: steady_data("low")}
 
 
-def steady_data() -> pd.DataFrame:
-    cal = calibrate(load("forecasts_city", "runtime", "date"), load("observed", "date"))
-    return score_markets(load("kalshi_markets", "date"), load("kalshi_quotes"), cal)
+def steady_data(kind: str = "high") -> pd.DataFrame:
+    cal = calibrate(load("forecasts_city", "runtime", "date"), load("observed", "date"), kind)
+    table = {"high": "kalshi", "low": "kalshi_low"}[kind]
+    return score_markets(load(f"{table}_markets", "date"), load(f"{table}_quotes"), cal)
 
 
 def split(name: str, data: pd.DataFrame, held_back: bool) -> pd.DataFrame:
-    cut = KALSHI_HOLDOUT if name in KALSHI else GAS_HOLDOUT
+    cut = LOWS_HOLDOUT if name == "lows" else KALSHI_HOLDOUT if name in KALSHI else GAS_HOLDOUT
     when = data["date"] if name in KALSHI else data.index
     return data[when >= cut] if held_back else data[when < cut]
 

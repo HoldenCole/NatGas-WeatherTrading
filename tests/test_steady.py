@@ -60,3 +60,11 @@ def test_redrawn_outcomes_follow_prices_with_one_winner():
     draws = np.array([redraw_outcomes(m, rng).to_numpy() for _ in range(2000)])
     assert (draws.sum(axis=1) == 1).all()
     assert draws[:, 0].mean() == pytest.approx(0.2, abs=0.03)
+
+
+def test_low_calibration_uses_low_columns():
+    days = pd.date_range("2025-01-01", periods=130)
+    fc = pd.DataFrame({"station": "KNYC", "date": days, "high": 90.0, "high_sd": 9.0, "low": 30.0, "low_sd": 2.0})
+    rng = np.random.default_rng(0)
+    obs = pd.DataFrame({"station": "KNYC", "date": days, "high": 90.0, "low": 30 + rng.normal(0, 2, 130)})
+    assert abs(calibrate(fc, obs, "low")["mean"].iloc[-1] - 30) < 1

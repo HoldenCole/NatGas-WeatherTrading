@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import norm
 
-from .config import CITIES, RISK_PER_TRADE
+from .config import CITIES, LOWS, RISK_PER_TRADE
 
 WINDOW = 90            # days of past forecast errors used for calibration
 MIN_HISTORY = 45
@@ -31,10 +31,11 @@ def bucket_prob(lo: float, hi: float, mean: float, sd: float) -> float:
     return float(norm.cdf(hi, mean, sd) - norm.cdf(lo, mean, sd))
 
 
-def calibrate(fc: pd.DataFrame, obs: pd.DataFrame) -> pd.DataFrame:
+def calibrate(fc: pd.DataFrame, obs: pd.DataFrame, kind: str = "high") -> pd.DataFrame:
     """Forecast mean and sd corrected with that station's errors up to two days earlier
     (the previous day's official high is not published yet at decision time)."""
-    df = fc.merge(obs[["station", "date", "high"]].rename(columns={"high": "actual"}), on=["station", "date"], how="left")
+    fc = fc[["station", "date", kind, f"{kind}_sd"]].set_axis(["station", "date", "high", "high_sd"], axis=1)
+    df = fc.merge(obs[["station", "date", kind]].rename(columns={kind: "actual"}), on=["station", "date"], how="left")
     out = []
     for _, g in df.sort_values("date").groupby("station"):
         g = g.set_index("date")
@@ -52,7 +53,7 @@ def calibrate(fc: pd.DataFrame, obs: pd.DataFrame) -> pd.DataFrame:
 def score_markets(markets: pd.DataFrame, quotes: pd.DataFrame, cal: pd.DataFrame) -> pd.DataFrame:
     """One row per quoted market: model probability, bid, ask, outcome."""
     m = markets.merge(quotes, on="ticker")
-    m["station"] = m["series"].map(lambda s: CITIES[s][0])
+    m["station"] = m["series"].map(lambda s: {**CITIES, **LOWS}[s][0])
     m = m.merge(cal[["station", "date", "mean", "sd"]], on=["station", "date"])
     m = m[m["result"].isin(["yes", "no"])].copy()
     m["p"] = [bucket_prob(*bounds(t, f, c), mu, sd) for t, f, c, mu, sd in
