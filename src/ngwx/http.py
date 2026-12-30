@@ -22,12 +22,12 @@ def _curl(url: str) -> tuple[int, bytes]:
     return int(code), body
 
 
-def get(url: str, cache: Path | None = None, pace: float = 1.0, params=None, tries: int = 8) -> bytes:
+def get(url: str, cache: Path | None = None, pace: float = 1.0, params=None, tries: int = 30) -> bytes:
     if cache is not None and cache.exists():
         return cache.read_bytes()
     host = url.split("/")[2]
     full = url + ("?" + urlencode(params) if params else "")
-    wait = 3.0
+    wait = 1.0
     for _ in range(tries):
         delay = _last.get(host, 0) + pace - time.monotonic()
         if delay > 0:
@@ -44,5 +44,5 @@ def get(url: str, cache: Path | None = None, pace: float = 1.0, params=None, tri
         if code not in (0, 429) and code < 500:
             raise HttpError(f"{code} for {full}: {body[:200]!r}")
         time.sleep(wait)
-        wait = min(wait * 2, 60)
+        wait = min(wait * 2, 8)
     raise HttpError(f"gave up on {full} after {tries} tries (last status {code})")

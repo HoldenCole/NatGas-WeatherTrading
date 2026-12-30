@@ -1,0 +1,142 @@
+"""Tune on the early period, freeze the choice, then score the held-back period.
+
+    python -m ngwx.evaluate tune      # never touches held-back results
+    python -m ngwx.evaluate holdout   # uses reports/frozen.json, run once
+
+Verdict rule, fixed before any result was seen. Paper trade only if all hold:
+  - tuning t-statistic of at least 2,
+  - luck probability at most 10% (gas strategies: how often the best of the same grid does as
+    well when the signal is shifted to unrelated dates),
+  - held-back profit is positive with a t-statistic of at least 1.
+"""
+import itertools
+import json
+import sys
+
+import numpy as np
+import pandas as pd
+
+from .backtest import apply_stop, summary
+from .config import CAPITAL, GAS_HOLDOUT, KALSHI_HOLDOUT, PROCESSED, ROOT, STOP_LOSS
+from .features import daily_features, storage_nowcast
+from .highrisk import highrisk_trades
+from .regular import regular_trades
+from .steady import calibrate, score_markets, steady_trades
+
+REPORTS = ROOT / "reports"
+MIN_TRADES = 30
+
+
+def load(name, *dates, index=None):
+    df = pd.read_csv(PROCESSED / f"{name}.csv", parse_dates=list(dates))
+    return df.set_index(index) if index else df
+
+
+def gas_features() -> pd.DataFrame:
+    prices = load("prices", "date", index="date")
+    storage = load("storage", "week_ending", "release", index="week_ending")
+    observed = load("degree_days", "date", index="date")
+    f = daily_features(prices, storage, observed, load("forecasts_gas", "runtime", "date"))
+    f = f[f.index >= "2020-10-01"].copy()
+    # Cold-snap signal: winter only, in units of its own past spread.
+    a = f["anom"].where(f.index.month.isin([11, 12, 1, 2, 3]))
+    f["cold_z"] = a / a.rolling(250, min_periods=40).std().shift(1)
+    # Storage signal: expected draw versus the five-year average, two trading days before Friday.
+    gap = storage_nowcast(storage, observed)["gap"]
+    z = -(gap / gap.rolling(52, min_periods=26).std().shift(1))      # bigger draw -> bullish
+    z.index = z.index + pd.Timedelta(days=5)                          # the Wednesday before the report
+    f["stor_z"] = z.reindex(f.index)
+    return f
+
+
+GRIDS = {
+    "regular": [dict(threshold=t, hold=h, direction=d, storage_filter=s)
+                for t, h, d, s in itertools.product([0.5, 1.0, 1.5], [2, 5, 10], [1, -1], [False, True])],
+    "highrisk": [dict(signal=g, threshold=t, hold=h, direction=d)
+                 for g, t, h, d in itertools.product(["cold_z", "stor_z"], [0.75, 1.5], [3, 10], [1, -1])],
+    "steady": [dict(min_edge=e, model_weight=w)
+               for e, w in itertools.product([0.03, 0.06, 0.10, 0.15], [0.3, 0.6, 1.0])],
+}
+
+
+def run(name: str, data: pd.DataFrame, p: dict) -> pd.DataFrame:
+    if name == "regular":
+        return regular_trades(data, **p)
+    if name == "highrisk":
+        q = dict(p)
+        return highrisk_trades(data, data[q.pop("signal")], **q)
+    return steady_trades(data, **p)
+
+
+def grid(name: str, data: pd.DataFrame) -> pd.DataFrame:
+    rows = [{"params": p, **summary(run(name, data, p), CAPITAL[name])} for p in GRIDS[name]]
+    return pd.DataFrame(rows)
+
+
+def best(g: pd.DataFrame) -> pd.Series | None:
+    ok = g[g["trades"] >= MIN_TRADES]
+    return None if ok.empty else ok.loc[ok["t"].idxmax()]
+
+
+def luck(name: str, data: pd.DataFrame, observed_t: float, runs: int = 100) -> float:
+    """Share of date-shifted signals whose best grid result matches the real one."""
+    cols = {"regular": ["rev_z", "surplus"], "highrisk": ["cold_z", "stor_z"]}[name]
+    rng, hits = np.random.default_rng(1), 0
+    for _ in range(runs):
+        k = int(rng.integers(40, len(data) - 40))
+        fake = data.copy()
+        for c in cols:
+            fake[c] = np.roll(data[c].to_numpy(), k)
+        b = best(grid(name, fake))
+        hits += b is not None and b["t"] >= observed_t
+    return (hits + 1) / (runs + 1)
+
+
+def steady_data() -> pd.DataFrame:
+    cal = calibrate(load("forecasts_city", "runtime", "date"), load("observed", "date"))
+    return score_markets(load("kalshi_markets", "date"), load("kalshi_quotes"), cal)
+
+
+def split(name: str, data: pd.DataFrame, held_back: bool) -> pd.DataFrame:
+    cut = KALSHI_HOLDOUT if name == "steady" else GAS_HOLDOUT
+    when = data["date"] if name == "steady" else data.index
+    return data[when >= cut] if held_back else data[when < cut]
+
+
+def tune(names) -> None:
+    REPORTS.mkdir(exist_ok=True)
+    path = REPORTS / "frozen.json"
+    frozen = json.loads(path.read_text()) if path.exists() else {}
+    for name in names:
+        data = split(name, steady_data() if name == "steady" else gas_features(), False)
+        g = grid(name, data)
+        g.to_csv(REPORTS / f"tuning_{name}.csv", index=False)
+        b = best(g)
+        frozen[name] = {"params": b["params"], "tuning": {k: float(b[k]) for k in g.columns if k != "params"}}
+        if name != "steady":
+            frozen[name]["luck"] = round(luck(name, data, b["t"]), 3)
+        print(name, frozen[name], flush=True)
+        print(g.sort_values("t", ascending=False).head(6).to_string(), flush=True)
+    path.write_text(json.dumps(frozen, indent=2) + "\n")
+
+
+def holdout(names) -> None:
+    frozen = json.loads((REPORTS / "frozen.json").read_text())
+    path = REPORTS / "results.json"
+    results = json.loads(path.read_text()) if path.exists() else {}
+    for name in names:
+        fz = frozen[name]
+        data = split(name, steady_data() if name == "steady" else gas_features(), True)
+        t = run(name, data, fz["params"])
+        s = summary(apply_stop(t, STOP_LOSS[name]), CAPITAL[name])
+        s["pnl_without_stop"] = summary(t, CAPITAL[name])["pnl"]
+        t.to_csv(REPORTS / f"holdout_trades_{name}.csv", index=False)
+        passed = fz["tuning"]["t"] >= 2 and fz.get("luck", 0) <= 0.10 and s["pnl"] > 0 and s["t"] >= 1
+        results[name] = {**fz, "holdout": s, "verdict": "paper trade" if passed else "drop"}
+        print(name, json.dumps(results[name], default=float))
+    path.write_text(json.dumps(results, indent=2, default=float) + "\n")
+
+
+if __name__ == "__main__":
+    names = sys.argv[2:] or list(GRIDS)
+    {"tune": tune, "holdout": holdout}[sys.argv[1]](names)
