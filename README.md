@@ -4,7 +4,7 @@ Research and backtests only. Nothing here can place an order.
 
 ## Results so far (sized for $10,000)
 
-Settings were chosen on the early period, frozen, then scored once on held-back data (gas: 2025-2026).
+Settings were chosen on the early period, frozen, then scored once on held-back data (gas: 2025-2026, Kalshi highs: 2026).
 To pass, a strategy needs a tuning t-statistic of 2, a luck probability of at most 10% divided by the number of ideas tried on that market, and a held-back profit with t of at least 1.
 
 | Strategy | Tuning | Held back | Verdict |
@@ -13,7 +13,9 @@ To pass, a strategy needs a tuning t-statistic of 2, a luck probability of at mo
 | Regular, redesign: short UNG for its roll cost | +$247, t 0.4, luck 7% | -$127 (41 trades) | drop |
 | High risk: UNG option spreads (modelled prices) | -$1,895, t -3.7 | -$513, stopped out (9 trades) | drop |
 | Regular, idea 4: trade UNG from open to close on overnight forecast changes | -$147, t -0.5 | not scored | drop |
-| Steady: Kalshi daily highs | pending | pending | pending |
+| Steady: Kalshi daily highs, forecast against price | +$1,208, t 1.7, luck 3% | -$520, stopped out (35 trades) | drop |
+| Steady, idea 6: sell cheap "longshot" ranges | +$11, t 0.0 | not scored | drop |
+| Steady, idea 7: the first idea on daily lows, a newer market | downloading | | pending |
 
 ## What the data shows
 - Gas prices react to forecast changes the same day (correlation 0.22) and almost not at all the next day (0.02).
@@ -23,6 +25,10 @@ To pass, a strategy needs a tuning t-statistic of 2, a luck probability of at mo
 - UNG volatility runs near 66% a year in January and 38% in August.
 - The calibrated forecast misses a city's next-day high by about 1.9F on average.
 
+- Kalshi's daily-high market has matured: its median spread fell from 6c (2024) to 1c (2026), and its prices now beat
+  the public forecast. The forecast itself is as accurate as before.
+
+![Kalshi](reports/kalshi_reliability.png)
 ![Forecast reaction](reports/forecast_reaction.png)
 ![Volatility](reports/volatility_by_month.png)
 ![Storage](reports/storage.png)
@@ -31,7 +37,7 @@ To pass, a strategy needs a tuning t-statistic of 2, a luck probability of at mo
 ```
 python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 .venv/bin/python -m pytest
-.venv/bin/python -m ngwx.sources.kalshi 60     # resumable quote download, minutes
+.venv/bin/python -m ngwx.sources.kalshi 60 high   # resumable quote download: minutes, high or low
 .venv/bin/python -m ngwx.evaluate tune steady
 .venv/bin/python -m ngwx.evaluate holdout steady
 .venv/bin/python -m ngwx.report
@@ -49,4 +55,4 @@ It only reads public data. These days are new to every strategy, so they are the
 - Kalshi fills assume the last quoted price in the hour before 22:00 UTC the day before, up to 200 contracts. Depth is unknown.
 - UNG borrow cost is assumed at 4% a year.
 - Demand weights for the 12 forecast cities are estimates.
-- IBKR account, permissions and margins have not been checked: its connection was down.
+- IBKR futures and options permissions and margins have not been checked.

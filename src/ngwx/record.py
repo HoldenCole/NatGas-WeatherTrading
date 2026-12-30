@@ -14,11 +14,10 @@ from zoneinfo import ZoneInfo
 
 import pandas as pd
 
-from .config import CITIES, ROOT
+from .config import CITIES, LOWS, ROOT
 from .http import get
 from .sources.kalshi import API, event_date
 
-LOWS = ["KXLOWTNYC", "KXLOWTCHI", "KXLOWTMIA", "KXLOWTAUS", "KXLOWTDEN", "KXLOWTPHIL", "KXLOWTLAX"]
 FIELDS = ["strike_type", "floor_strike", "cap_strike"]
 
 

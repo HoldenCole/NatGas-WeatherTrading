@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 
-from ..config import CITIES, PROCESSED, RAW
+from ..config import CITIES, LOWS, PROCESSED, RAW
 from ..http import HttpError, get
 
 API = "https://api.elections.kalshi.com/trade-api/v2"
@@ -73,12 +73,13 @@ def decision_time(date: pd.Timestamp) -> datetime:
     return (date.to_pydatetime() - timedelta(days=1)).replace(hour=22, tzinfo=timezone.utc)
 
 
-def build_markets(since="2024-01-01") -> pd.DataFrame:
-    df = pd.concat([list_markets(s, since) for s in CITIES], ignore_index=True)
-    df.to_csv(PROCESSED / "kalshi_markets.csv", index=False)
+def build_markets(kind="high", since="2024-01-01") -> pd.DataFrame:
+    df = pd.concat([list_markets(s, since) for s in KINDS[kind][0]], ignore_index=True)
+    df.to_csv(PROCESSED / f"{KINDS[kind][1]}_markets.csv", index=False)
     return df
 
 
+KINDS = {"high": (CITIES, "kalshi"), "low": (LOWS, "kalshi_low")}      # series, table prefix
 SAMPLE = 500           # city-days, fixed before tuning
 
 
@@ -86,10 +87,10 @@ def sample_order(keys) -> list:
     return pd.Series(sorted(keys)).sample(frac=1, random_state=7).tolist()
 
 
-def download_quotes(minutes: float, since="2024-01-01") -> None:
+def download_quotes(minutes: float, kind="high", since="2024-01-01") -> None:
     """Fetch day-ahead quotes for whole city-days in a fixed random order, so stopping at any
     point leaves an unbiased sample. Rerun to continue where it stopped."""
-    markets = pd.concat([list_markets(s, since) for s in CITIES], ignore_index=True)
+    markets = pd.concat([list_markets(s, since) for s in KINDS[kind][0]], ignore_index=True)
     groups = {k: g["ticker"].tolist() for k, g in markets.groupby(["series", "date"])}
     order = sample_order(groups)
     stop = time.monotonic() + minutes * 60
@@ -105,9 +106,9 @@ def download_quotes(minutes: float, since="2024-01-01") -> None:
             print(n, "city-days", time.strftime("%H:%M:%S"), flush=True)
 
 
-def build_quotes() -> pd.DataFrame:
+def build_quotes(kind="high") -> pd.DataFrame:
     """The first SAMPLE city-days, in the fixed random order, whose quotes are all cached."""
-    markets = pd.read_csv(PROCESSED / "kalshi_markets.csv", parse_dates=["date"])
+    markets = pd.read_csv(PROCESSED / f"{KINDS[kind][1]}_markets.csv", parse_dates=["date"])
     groups = {k: g["ticker"].tolist() for k, g in markets.groupby(["series", "date"])}
     rows, done = [], 0
     for key in sample_order(groups):
@@ -121,9 +122,9 @@ def build_quotes() -> pd.DataFrame:
         if done == SAMPLE:
             break
     q = pd.DataFrame(rows)
-    q.to_csv(PROCESSED / "kalshi_quotes.csv", index=False)
+    q.to_csv(PROCESSED / f"{KINDS[kind][1]}_quotes.csv", index=False)
     return q
 
 
 if __name__ == "__main__":
-    download_quotes(float(sys.argv[1]))
+    download_quotes(float(sys.argv[1]), *sys.argv[2:3])

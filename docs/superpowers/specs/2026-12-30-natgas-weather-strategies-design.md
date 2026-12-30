@@ -85,3 +85,16 @@ not scored.
 
 Kalshi luck test (written before results): redraw every city-day's outcome as if the quoted prices were exactly right,
 1,000 times, and count how often the best of the grid does as well as the real one. Limit 5% (two ideas).
+
+Idea 5 result: dropped. Tuning +$1,208, t 1.73 (needed 2), luck 3%. Held back (2026): -$520, stopped out.
+Cause: the forecast's accuracy did not change, the market's did. Median spread fell from 6c (2024) to 4c (2025) to 1c
+(2026), and in 2026 Kalshi's prices beat the forecast model with t = 5.4.
+Idea 6 result: dropped. Best version +$11 in 314 trades, t 0.03. Held back not scored.
+
+| # | Market | Idea | Reason it could work | Grid |
+|---|---|---|---|---|
+| 7 | Kalshi | "Lows": idea 5 on daily-low markets, listed since December 2025 | the same edge existed in daily highs while that market was young | same 12 versions as idea 5 |
+
+Idea 7 rules, written before its data was downloaded: 500 city-days in a fixed random order (seed 7) from the first
+listing to 23 November 2026; tuning before 1 July 2026, held back from then; best version by t, at least 30 trades;
+tuning t of 2, luck at most 3.3% (three Kalshi ideas), held-back profit with t of at least 1.

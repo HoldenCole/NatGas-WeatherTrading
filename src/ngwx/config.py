@@ -30,3 +30,8 @@ GAS_STATIONS = {
     "KPHL": 0.08, "KBOS": 0.07, "KDCA": 0.06, "KATL": 0.06, "KDFW": 0.08,
     "KDEN": 0.04, "KSTL": 0.03,
 }
+
+# Daily-low markets for the same cities, listed since December 2025.
+LOWS = {"KXLOWTNYC": ("KNYC", -5), "KXLOWTCHI": ("KMDW", -6), "KXLOWTMIA": ("KMIA", -5), "KXLOWTAUS": ("KAUS", -6),
+        "KXLOWTDEN": ("KDEN", -7), "KXLOWTPHIL": ("KPHL", -5), "KXLOWTLAX": ("KLAX", -8)}
+LOWS_HOLDOUT = "2026-07-01"

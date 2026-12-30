@@ -1,0 +1,24 @@
+{
+  "forecast": {
+    "corr_same_day": 0.225,
+    "corr_next_day": 0.023
+  },
+  "volatility": {
+    "vol_jan": 66,
+    "vol_aug": 38
+  },
+  "storage": {
+    "nowcast_error_bcf": 20.0,
+    "average_error_bcf": 31.7,
+    "latest_week": "2026-12-18",
+    "latest_bcf": 3655.0,
+    "latest_surplus": 0.091
+  },
+  "kalshi": {
+    "markets": 2525,
+    "city_days": 495,
+    "brier_market": 0.1316,
+    "brier_model": 0.1424,
+    "median_spread": 0.03
+  }
+}

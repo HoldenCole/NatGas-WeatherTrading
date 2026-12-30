@@ -84,5 +84,32 @@
       "pnl_without_stop": -941.72
     },
     "verdict": "drop"
+  },
+  "steady": {
+    "params": {
+      "min_edge": 0.15,
+      "model_weight": 1.0
+    },
+    "tuning": {
+      "trades": 133.0,
+      "pnl": 1207.65,
+      "return": 0.2415,
+      "win": 0.511,
+      "max_dd": -369.04,
+      "sharpe": 1.17,
+      "t": 1.73
+    },
+    "luck": 0.03,
+    "holdout": {
+      "trades": 35,
+      "pnl": -519.73,
+      "return": -0.1039,
+      "win": 0.2,
+      "max_dd": -553.61,
+      "sharpe": -2.45,
+      "t": -1.76,
+      "pnl_without_stop": -917.09
+    },
+    "verdict": "drop"
   }
 }
