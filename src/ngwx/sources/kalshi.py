@@ -1,5 +1,6 @@
 """Kalshi settled temperature markets and their hourly quotes (public data, no login)."""
 import json
+import re
 import sys
 import time
 from datetime import datetime, timedelta, timezone
@@ -26,11 +27,26 @@ def list_markets(series: str, since: str) -> pd.DataFrame:
             break
         if event_date(rows[-1]["event_ticker"]) < pd.Timestamp(since):
             break
-    df = pd.DataFrame(rows)
+    df = pd.DataFrame([{**r, **strikes(r)} for r in rows])
     df["series"] = series
     df["date"] = df["event_ticker"].map(event_date)
     keep = ["series", "ticker", "date", "strike_type", "floor_strike", "cap_strike", "result", "volume_fp"]
     return df.reindex(columns=keep)[df["date"] >= since].reset_index(drop=True)
+
+
+def strikes(m: dict) -> dict:
+    """Strike fields, rebuilt from the label where Kalshi left them empty. In January and February
+    2025 they are missing on winning markets only, so dropping those rows would bias any test."""
+    if m.get("strike_type"):
+        return {}
+    label = m.get("yes_sub_title") or ""
+    if hit := re.fullmatch(r"(-?\d+)° to (-?\d+)°", label):
+        return {"strike_type": "between", "floor_strike": int(hit[1]), "cap_strike": int(hit[2])}
+    if hit := re.fullmatch(r"(-?\d+)° or above", label):
+        return {"strike_type": "greater", "floor_strike": int(hit[1]) - 1}
+    if hit := re.fullmatch(r"(-?\d+)° or below", label):
+        return {"strike_type": "less", "cap_strike": int(hit[1]) + 1}
+    return {}
 
 
 def event_date(event_ticker: str) -> pd.Timestamp:

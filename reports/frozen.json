@@ -51,5 +51,36 @@
       "t": -3.68
     },
     "luck": 1.0
+  },
+  "steady": {
+    "params": {
+      "min_edge": 0.15,
+      "model_weight": 1.0
+    },
+    "tuning": {
+      "trades": 133.0,
+      "pnl": 1207.65,
+      "return": 0.2415,
+      "win": 0.511,
+      "max_dd": -369.04,
+      "sharpe": 1.17,
+      "t": 1.73
+    },
+    "luck": 0.03
+  },
+  "longshot": {
+    "params": {
+      "max_price": 0.3
+    },
+    "tuning": {
+      "trades": 314.0,
+      "pnl": 10.64,
+      "return": 0.0021,
+      "win": 0.825,
+      "max_dd": -443.1,
+      "sharpe": 0.02,
+      "t": 0.03
+    },
+    "luck": 0.319
   }
 }
