@@ -43,19 +43,26 @@ def national_degree_days(by_station: dict[str, pd.DataFrame], weights: dict[str,
     return g[["hdd", "cdd"]].reset_index()
 
 
-def fetch_runs(station: str, model: str, hour: int, start: str, end: str) -> pd.DataFrame:
+def fetch_runs(station: str, model: str, hour: int, start: int, end: int) -> pd.DataFrame:
     frames = []
-    for m in pd.period_range(start, end, freq="M"):
-        cache = RAW / "mos" / f"{model}_{station}_{m}.csv"
-        t0, t1 = m.start_time, (m + 1).start_time
-        body = get(MOS, cache, 0.8, {"station": station, "model": model, "sts": f"{t0:%Y-%m-%dT%H:%MZ}",
-                                     "ets": f"{t1:%Y-%m-%dT%H:%MZ}", "format": "csv"})
+    for y in range(start, end + 1):
+        cache = RAW / "mos" / f"{model}_{station}_{y}.csv"
+        body = get(MOS, cache, 1.5, {"station": station, "model": model, "sts": f"{y}-01-01T00:00Z",
+                                     "ets": f"{y + 1}-01-01T00:00Z", "format": "csv"})
         d = pd.read_csv(io.BytesIO(body), usecols=["runtime", "ftime", "txn", "xnd"])
-        frames.append(d[pd.to_datetime(d["runtime"]).dt.hour == hour])
+        frames.append(select_runs(d, hour))
     return daily_extremes(pd.concat(frames)).drop_duplicates(["runtime", "date"])
 
 
-def build_city(start="2023-01", end="2026-12") -> pd.DataFrame:
+def select_runs(d: pd.DataFrame, hour: int) -> pd.DataFrame:
+    """One run per day. From May 2026 the archive labels the same cycle one hour earlier."""
+    t = pd.to_datetime(d["runtime"])
+    ok = t.dt.hour.isin([hour, hour - 1])
+    d, t = d[ok], t[ok]
+    return d[t == t.groupby(t.dt.normalize()).transform("max")]
+
+
+def build_city(start=2023, end=2026) -> pd.DataFrame:
     """19Z short-range run for each Kalshi city: tomorrow's high and its spread."""
     out = []
     for st, _ in CITIES.values():
@@ -67,7 +74,7 @@ def build_city(start="2023-01", end="2026-12") -> pd.DataFrame:
     return df
 
 
-def build_gas(start="2020-06", end="2026-12") -> pd.DataFrame:
+def build_gas(start=2020, end=2026) -> pd.DataFrame:
     """13Z extended run (about 11 days ahead) for the gas-demand stations."""
     df = national_degree_days({s: fetch_runs(s, "NBE", 13, start, end) for s in GAS_STATIONS}, GAS_STATIONS)
     df.to_csv(PROCESSED / "forecasts_gas.csv", index=False, float_format="%.4g")

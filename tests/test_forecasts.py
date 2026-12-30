@@ -18,3 +18,9 @@ def test_missing_station_gives_no_national_value():
     r = national_degree_days({"A": st(["2025-01-11", "2025-01-12"]), "B": st(["2025-01-11"])}, {"A": 0.5, "B": 0.5})
     assert list(r["date"]) == [pd.Timestamp("2025-01-11")]
     assert r["hdd"].iloc[0] == 35
+
+
+def test_relabelled_cycle_is_kept_once_per_day():
+    from ngwx.sources.forecasts import select_runs
+    d = pd.DataFrame({"runtime": ["2026-05-01 18:00:00", "2026-05-01 19:00:00", "2026-05-02 18:00:00", "2026-05-02 12:00:00"]})
+    assert list(select_runs(d, 19)["runtime"]) == ["2026-05-01 19:00:00", "2026-05-02 18:00:00"]

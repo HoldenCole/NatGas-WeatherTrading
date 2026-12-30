@@ -19,3 +19,23 @@ def test_stop_blocks_later_trades():
     t = pd.DataFrame({"entry": d, "exit": d + pd.Timedelta(days=1), "pnl": [-300.0, -300.0, 900.0]})
     assert len(apply_stop(t, 500)) == 2
     assert len(apply_stop(t, 5000)) == 3
+
+
+def test_spread_never_loses_more_than_budget():
+    from ngwx.highrisk import spread_trade
+    for move in (-0.6, -0.1, 0.0, 0.1, 0.9):
+        for kind in (1, -1):
+            n, pnl = spread_trade(kind, move, 10, 0.6, 0.6)
+            assert n >= 1 and pnl >= -200
+
+
+def test_revision_compares_the_same_days_and_skips_gaps():
+    from ngwx.features import revision
+    rows = []
+    for run, bump in (("2025-01-01", 0), ("2025-01-02", 2), ("2025-01-04", 9)):
+        r = pd.Timestamp(run)
+        rows += [{"runtime": r + pd.Timedelta(hours=13), "date": r + pd.Timedelta(days=k), "hdd": 20.0 + bump, "cdd": 0.0}
+                 for k in range(1, 11)]
+    out = revision(pd.DataFrame(rows))
+    assert list(out.index) == [pd.Timestamp("2025-01-02")]       # Jan 4 has no Jan 3 run to compare with
+    assert out.iloc[0] == 16.0
