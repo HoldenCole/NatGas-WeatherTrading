@@ -1,0 +1,82 @@
+"""Steady: Kalshi daily-high markets, traded when the forecast disagrees with the price by more than costs."""
+import math
+
+import numpy as np
+import pandas as pd
+from scipy.stats import norm
+
+from .config import CITIES, RISK_PER_TRADE
+
+WINDOW = 90            # days of past forecast errors used for calibration
+MIN_HISTORY = 45
+MAX_CONTRACTS = 200    # the books are thin; do not assume more
+
+
+def taker_fee(contracts: int, price: float) -> float:
+    return math.ceil(round(7 * contracts * price * (1 - price), 6)) / 100
+
+
+def bounds(strike_type: str, floor_strike, cap_strike) -> tuple[float, float]:
+    """Whole-degree outcomes as a continuous interval: 44-45 inclusive is (43.5, 45.5)."""
+    if strike_type == "between":
+        return floor_strike - 0.5, cap_strike + 0.5
+    if strike_type == "greater":
+        return floor_strike + 0.5, math.inf
+    if strike_type == "less":
+        return -math.inf, cap_strike - 0.5
+    raise ValueError(strike_type)
+
+
+def bucket_prob(lo: float, hi: float, mean: float, sd: float) -> float:
+    return float(norm.cdf(hi, mean, sd) - norm.cdf(lo, mean, sd))
+
+
+def calibrate(fc: pd.DataFrame, obs: pd.DataFrame) -> pd.DataFrame:
+    """Forecast mean and sd corrected with that station's errors up to two days earlier
+    (the previous day's official high is not published yet at decision time)."""
+    df = fc.merge(obs[["station", "date", "high"]].rename(columns={"high": "actual"}), on=["station", "date"], how="left")
+    out = []
+    for _, g in df.sort_values("date").groupby("station"):
+        g = g.set_index("date")
+        g = g.reindex(pd.date_range(g.index.min(), g.index.max()))
+        g.index.name = "date"
+        err = (g["actual"] - g["high"]).shift(2)
+        bias = err.rolling(WINDOW, min_periods=MIN_HISTORY).mean()
+        z2 = ((err - bias) / g["high_sd"].clip(lower=1).shift(2)) ** 2
+        scale = np.sqrt(z2.rolling(WINDOW, min_periods=MIN_HISTORY).mean())
+        g["mean"], g["sd"] = g["high"] + bias, (g["high_sd"].clip(lower=1) * scale).clip(lower=0.8)
+        out.append(g.dropna(subset=["station", "mean", "sd"]).reset_index())
+    return pd.concat(out)[["station", "date", "mean", "sd", "actual"]]
+
+
+def score_markets(markets: pd.DataFrame, quotes: pd.DataFrame, cal: pd.DataFrame) -> pd.DataFrame:
+    """One row per quoted market: model probability, bid, ask, outcome."""
+    m = markets.merge(quotes, on="ticker")
+    m["station"] = m["series"].map(lambda s: CITIES[s][0])
+    m = m.merge(cal[["station", "date", "mean", "sd"]], on=["station", "date"])
+    m = m[m["result"].isin(["yes", "no"])].copy()
+    m["p"] = [bucket_prob(*bounds(t, f, c), mu, sd) for t, f, c, mu, sd in
+              zip(m["strike_type"], m["floor_strike"], m["cap_strike"], m["mean"], m["sd"])]
+    m["won"] = (m["result"] == "yes").astype(int)
+    return m
+
+
+def steady_trades(scored: pd.DataFrame, min_edge: float, model_weight: float) -> pd.DataFrame:
+    """At most one trade per city and day: the side with the largest edge after the fee."""
+    rows = []
+    for r in scored.itertuples():
+        if not (0 < r.yes_bid < r.yes_ask < 1):
+            continue                                  # one-sided or empty book
+        p = model_weight * r.p + (1 - model_weight) * (r.yes_bid + r.yes_ask) / 2
+        for side, prob, cost, win in (("yes", p, r.yes_ask, r.won), ("no", 1 - p, 1 - r.yes_bid, 1 - r.won)):
+            edge = prob - cost - 0.07 * cost * (1 - cost)
+            if edge < min_edge:
+                continue
+            n = min(int(RISK_PER_TRADE["steady"] / (cost + 0.07 * cost * (1 - cost))), MAX_CONTRACTS)
+            rows.append({"entry": r.date - pd.Timedelta(days=1), "exit": r.date, "station": r.station,
+                         "ticker": r.ticker, "side": side, "contracts": n, "cost": cost, "prob": prob, "edge": edge,
+                         "pnl": n * (win - cost) - taker_fee(n, cost)})
+    if not rows:
+        return pd.DataFrame(columns=["entry", "exit", "station", "ticker", "side", "contracts", "cost", "prob", "edge", "pnl"])
+    t = pd.DataFrame(rows).sort_values("edge", ascending=False)
+    return t.drop_duplicates(["station", "exit"]).sort_values("exit").reset_index(drop=True)

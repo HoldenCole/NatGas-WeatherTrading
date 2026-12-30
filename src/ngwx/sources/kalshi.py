@@ -9,7 +9,7 @@ from ..config import CITIES, PROCESSED, RAW
 from ..http import get
 
 API = "https://api.elections.kalshi.com/trade-api/v2"
-PACE = 0.6
+PACE = 1.0
 
 
 def list_markets(series: str, since: str) -> pd.DataFrame:

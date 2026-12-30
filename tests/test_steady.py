@@ -1,0 +1,45 @@
+import math
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from ngwx.steady import bounds, bucket_prob, calibrate, steady_trades, taker_fee
+
+
+def test_fee_matches_schedule():
+    assert taker_fee(100, 0.50) == 1.75
+    assert taker_fee(1, 0.50) == 0.02
+
+
+def test_buckets_cover_everything_once():
+    ks = [("less", None, 41), ("between", 41, 42), ("between", 43, 44), ("between", 45, 46), ("greater", 46, None)]
+    assert sum(bucket_prob(*bounds(*k), 43.7, 2.1) for k in ks) == pytest.approx(1)
+
+
+def row(**kw):
+    base = dict(date=pd.Timestamp("2025-01-11"), station="KNYC", ticker="T", yes_bid=0.30, yes_ask=0.32, p=0.60, won=1)
+    return pd.DataFrame([{**base, **kw}])
+
+
+def test_buys_at_ask_and_pays_fee():
+    t = steady_trades(row(), 0.05, 1.0).iloc[0]
+    assert t["side"] == "yes" and t["cost"] == 0.32
+    assert t["pnl"] == pytest.approx(t["contracts"] * 0.68 - taker_fee(t["contracts"], 0.32))
+    assert t["contracts"] * t["cost"] <= 50
+
+
+@pytest.mark.parametrize("bid,ask", [(0, 0.32), (0.3, 1.0), (0, 1)])
+def test_one_sided_book_is_skipped(bid, ask):
+    assert steady_trades(row(yes_bid=bid, yes_ask=ask, p=0.99), 0.05, 1.0).empty
+
+
+def test_calibration_ignores_the_last_two_days():
+    days = pd.date_range("2025-01-01", periods=130)
+    rng = np.random.default_rng(0)
+    fc = pd.DataFrame({"station": "KNYC", "date": days, "high": 50.0, "high_sd": 2.0})
+    obs = pd.DataFrame({"station": "KNYC", "date": days, "high": 50 + rng.normal(1, 2, 130)})
+    a = calibrate(fc, obs).set_index("date").loc[days[-1]]
+    obs.loc[obs.index[-2:], "high"] = 500
+    b = calibrate(fc, obs).set_index("date").loc[days[-1]]
+    assert a["mean"] == b["mean"] and a["sd"] == b["sd"]
