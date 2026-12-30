@@ -68,3 +68,22 @@ def test_low_calibration_uses_low_columns():
     rng = np.random.default_rng(0)
     obs = pd.DataFrame({"station": "KNYC", "date": days, "high": 90.0, "low": 30 + rng.normal(0, 2, 130)})
     assert abs(calibrate(fc, obs, "low")["mean"].iloc[-1] - 30) < 1
+
+
+def test_resting_orders_fill_only_from_worse_prices_in_time():
+    from ngwx.steady import maker_trades
+    day = pd.Timestamp("2026-03-10")
+    m = pd.DataFrame([{"ticker": "T", "date": day, "station": "KNYC", "yes_bid": 0.40, "yes_ask": 0.50, "won": 1}])
+    at = lambda s: pd.Timestamp(s, tz="UTC")
+    tape = pd.DataFrame([
+        ("T", at("2026-03-09 22:30"), "no", 0.40, 99.0),       # at our price: we may be behind others, no fill
+        ("T", at("2026-03-09 23:00"), "no", 0.38, 7.0),        # through our price: fills 7 Yes
+        ("T", at("2026-03-09 23:10"), "yes", 0.55, 80.0),      # through our offer: fills 50 No, the cap
+        ("T", at("2026-03-10 03:00"), "no", 0.30, 20.0),       # after a 2-hour order was cancelled
+    ], columns=["ticker", "time", "taker", "yes_price", "count"])
+    t = maker_trades(m, tape, 0.03, 0.0, 2).set_index("side")
+    assert t.loc["yes", "contracts"] == 7 and t.loc["no", "contracts"] == 50
+    assert np.isclose(t.loc["yes", "pnl"], 7 * 0.60) and np.isclose(t.loc["no", "pnl"], -50 * 0.50)
+    assert maker_trades(m, tape, 0.03, 0.0, 8).set_index("side").loc["yes", "contracts"] == 27
+    assert maker_trades(m, tape, 0.03, 0.01, 2).set_index("side").loc["yes", "contracts"] == 50
+    assert maker_trades(m, tape, 0.12, 0.0, 2).empty

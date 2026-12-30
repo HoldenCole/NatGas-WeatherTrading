@@ -82,5 +82,21 @@
       "t": 0.03
     },
     "luck": 0.319
+  },
+  "lows": {
+    "params": {
+      "min_edge": 0.15,
+      "model_weight": 0.6
+    },
+    "tuning": {
+      "trades": 47.0,
+      "pnl": 254.61,
+      "return": 0.0509,
+      "win": 0.234,
+      "max_dd": -296.74,
+      "sharpe": 0.75,
+      "t": 0.54
+    },
+    "luck": 0.337
   }
 }

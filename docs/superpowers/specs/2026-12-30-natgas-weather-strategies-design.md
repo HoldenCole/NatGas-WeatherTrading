@@ -98,3 +98,21 @@ Idea 6 result: dropped. Best version +$11 in 314 trades, t 0.03. Held back not s
 Idea 7 rules, written before its data was downloaded: 500 city-days in a fixed random order (seed 7) from the first
 listing to 23 November 2026; tuning before 1 July 2026, held back from then; best version by t, at least 30 trades;
 tuning t of 2, luck at most 3.3% (three Kalshi ideas), held-back profit with t of at least 1.
+
+Idea 7 result: dropped on the tuning months. Best version +$255 in 47 trades, t 0.54 (needed 2), luck 34%; 7 of 12
+versions made money. Before July 2026 the market's prices were already more accurate than the forecast (mean squared
+error 0.124 against 0.133), and the median spread at decision time was 1-3c, not the 8c seen in the trial snapshot on
+30 December. Months from July 2026 were not scored.
+
+| # | Market | Idea | Reason it could work | Grid |
+|---|---|---|---|---|
+| 8 | Kalshi | "Maker": earn the bid-ask gap on daily lows with resting orders | price takers pay the gap and a fee, resting orders pay neither (the series fee type is plain "quadratic"); the risk is being filled mostly when wrong | gap of at least 3/5/8c; join the best price or improve it by 1c; cancel after 2 or 8 hours: 12 versions |
+
+Idea 8 rules, written before any past trades were downloaded in bulk: the same 500 city-days as idea 7, tuning before
+1 July 2026, held back from then (never scored by any idea). At 22:00 UTC the day before, rest one order to buy Yes and
+one to buy No in every bucket with quotes on both sides and a wide enough gap, up to 50 contracts each, held to
+settlement. Our place in the queue is unknown, so an order fills only from real trades at a strictly worse price than
+ours, and never for more than those trades' size. No reaction by other traders to our orders is modelled.
+Best version by t with at least 30 fills; tuning t of 2; luck at most 2.5% (four Kalshi ideas); held-back profit with t
+of at least 1. Luck test: flip the sign of each date's result at random, the same way for all versions, 1,000 times, and
+count how often the best version does as well.

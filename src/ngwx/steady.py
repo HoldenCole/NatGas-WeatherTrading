@@ -106,3 +106,26 @@ def redraw_outcomes(scored: pd.DataFrame, rng: np.random.Generator) -> pd.Series
     key = np.log(mid.clip(lower=1e-4)) + rng.gumbel(size=len(mid))
     top = key.groupby([scored["station"], scored["date"]]).transform("max")
     return (key == top).astype(int)
+
+
+def maker_trades(scored: pd.DataFrame, tape: pd.DataFrame, min_gap: float, improve: float, hours: int,
+                 size: int = 50) -> pd.DataFrame:
+    """Rest a Yes buy and a No buy in every wide-gap bucket and hold fills to settlement. An order fills only
+    from real trades at a strictly worse price than ours, up to their size. Resting orders pay no fee."""
+    tapes = dict(list(tape.groupby("ticker")))
+    rows = []
+    for r in scored.itertuples():
+        gap = round(r.yes_ask - r.yes_bid, 4)
+        if not (0 < r.yes_bid and r.yes_ask < 1) or gap < min_gap or r.ticker not in tapes:
+            continue
+        t = tapes[r.ticker]
+        t = t[t["time"] <= r.date.tz_localize("UTC") + pd.Timedelta(hours=hours - 2)]      # placed at 22:00 the day before
+        buy, sell = round(r.yes_bid + improve, 4), round(r.yes_ask - improve, 4)
+        for side, cost, win, hit in (("yes", buy, r.won, (t["taker"] == "no") & (t["yes_price"] < buy - 1e-6)),
+                                     ("no", 1 - sell, 1 - r.won, (t["taker"] == "yes") & (t["yes_price"] > sell + 1e-6))):
+            n = min(int(t.loc[hit, "count"].sum()), size)
+            if n:
+                rows.append({"entry": r.date - pd.Timedelta(days=1), "exit": r.date, "station": r.station,
+                             "ticker": r.ticker, "side": side, "contracts": n, "cost": cost, "pnl": n * (win - cost)})
+    cols = ["entry", "exit", "station", "ticker", "side", "contracts", "cost", "pnl"]
+    return pd.DataFrame(rows, columns=cols).sort_values("exit").reset_index(drop=True)

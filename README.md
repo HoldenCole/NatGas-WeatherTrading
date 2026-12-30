@@ -15,7 +15,8 @@ To pass, a strategy needs a tuning t-statistic of 2, a luck probability of at mo
 | Regular, idea 4: trade UNG from open to close on overnight forecast changes | -$147, t -0.5 | not scored | drop |
 | Steady: Kalshi daily highs, forecast against price | +$1,208, t 1.7, luck 3% | -$520, stopped out (35 trades) | drop |
 | Steady, idea 6: sell cheap "longshot" ranges | +$11, t 0.0 | not scored | drop |
-| Steady, idea 7: the first idea on daily lows, a newer market | downloading | | pending |
+| Steady, idea 7: the first idea on daily lows, a newer market | +$255, t 0.5, luck 34% | not scored | drop |
+| Steady, idea 8: earn the gap on daily lows with resting orders | downloading past trades | | pending |
 
 ## What the data shows
 - Gas prices react to forecast changes the same day (correlation 0.22) and almost not at all the next day (0.02).

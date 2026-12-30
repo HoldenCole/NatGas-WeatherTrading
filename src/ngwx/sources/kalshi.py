@@ -126,5 +126,42 @@ def build_quotes(kind="high") -> pd.DataFrame:
     return q
 
 
+def trades_after(ticker: str, when: datetime, hours: int = 8) -> pd.DataFrame:
+    """Every public trade in the hours after `when`. `yes_price` is what Yes traded at; `taker` is the side
+    that crossed the gap."""
+    start, rows, cursor, page = int(when.timestamp()), [], "", 0
+    while True:
+        cache = RAW / "kalshi" / "trades" / f"{ticker}_{start}_{page}.json"
+        body = json.loads(get(f"{API}/historical/trades", cache, PACE, {
+            "ticker": ticker, "min_ts": start, "max_ts": start + hours * 3600, "limit": 1000, "cursor": cursor}))
+        rows += body.get("trades", [])
+        cursor, page = body.get("cursor"), page + 1
+        if not cursor or not body.get("trades"):
+            break
+    return pd.DataFrame({"ticker": ticker, "time": [r["created_time"] for r in rows],
+                         "taker": [r["taker_side"] for r in rows], "yes_price": [float(r["yes_price_dollars"]) for r in rows],
+                         "count": [float(r["count_fp"]) for r in rows]})
+
+
+def build_trades(kind="low", min_gap=0.03) -> pd.DataFrame:
+    """Trades after decision time in every sampled market quoted on both sides with at least `min_gap`."""
+    prefix = KINDS[kind][1]
+    q = pd.read_csv(PROCESSED / f"{prefix}_quotes.csv").merge(
+        pd.read_csv(PROCESSED / f"{prefix}_markets.csv", parse_dates=["date"]), on="ticker")
+    q = q[(q["yes_bid"] > 0) & (q["yes_ask"] < 1) & ((q["yes_ask"] - q["yes_bid"]).round(4) >= min_gap)]
+    parts = []
+    for n, r in enumerate(q.itertuples()):
+        parts.append(trades_after(r.ticker, decision_time(r.date)))
+        if n % 100 == 0:
+            print(n, "of", len(q), "markets", time.strftime("%H:%M:%S"), flush=True)
+    df = pd.concat([p for p in parts if len(p)], ignore_index=True)
+    df.to_csv(PROCESSED / f"{prefix}_trades.csv.gz", index=False)
+    print("done", len(df), "trades", flush=True)
+    return df
+
+
 if __name__ == "__main__":
-    download_quotes(float(sys.argv[1]), *sys.argv[2:3])
+    if sys.argv[1] == "trades":
+        build_trades(*sys.argv[2:3])
+    else:
+        download_quotes(float(sys.argv[1]), *sys.argv[2:3])
