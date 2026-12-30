@@ -63,12 +63,19 @@ def build_markets(since="2024-01-01") -> pd.DataFrame:
     return df
 
 
+SAMPLE = 500           # city-days, fixed before tuning
+
+
+def sample_order(keys) -> list:
+    return pd.Series(sorted(keys)).sample(frac=1, random_state=7).tolist()
+
+
 def download_quotes(minutes: float, since="2024-01-01") -> None:
     """Fetch day-ahead quotes for whole city-days in a fixed random order, so stopping at any
     point leaves an unbiased sample. Rerun to continue where it stopped."""
     markets = pd.concat([list_markets(s, since) for s in CITIES], ignore_index=True)
     groups = {k: g["ticker"].tolist() for k, g in markets.groupby(["series", "date"])}
-    order = pd.Series(sorted(groups)).sample(frac=1, random_state=7)
+    order = sample_order(groups)
     stop = time.monotonic() + minutes * 60
     for n, key in enumerate(order):
         if time.monotonic() > stop:
@@ -83,17 +90,21 @@ def download_quotes(minutes: float, since="2024-01-01") -> None:
 
 
 def build_quotes() -> pd.DataFrame:
-    """Collect every cached quote. Only complete city-days are kept."""
+    """The first SAMPLE city-days, in the fixed random order, whose quotes are all cached."""
     markets = pd.read_csv(PROCESSED / "kalshi_markets.csv", parse_dates=["date"])
-    rows = []
-    for t, d in zip(markets["ticker"], markets["date"]):
-        if (RAW / "kalshi" / "candles" / f"{t}_{int(decision_time(d).timestamp())}.json").exists():
-            q = quote_at(t, decision_time(d))
-            rows.append(q or {"ticker": t, "yes_bid": 0.0, "yes_ask": 1.0})
+    groups = {k: g["ticker"].tolist() for k, g in markets.groupby(["series", "date"])}
+    rows, done = [], 0
+    for key in sample_order(groups):
+        when = decision_time(key[1])
+        files = [RAW / "kalshi" / "candles" / f"{t}_{int(when.timestamp())}.json" for t in groups[key]]
+        if not all(f.exists() for f in files):
+            continue
+        # No candle means nobody was quoting: recorded as an empty book, which is never traded.
+        rows += [quote_at(t, when) or {"ticker": t, "yes_bid": 0.0, "yes_ask": 1.0} for t in groups[key]]
+        done += 1
+        if done == SAMPLE:
+            break
     q = pd.DataFrame(rows)
-    m = markets.merge(q, on="ticker", how="left")
-    full = m.groupby(["series", "date"])["yes_bid"].transform(lambda x: x.notna().all())
-    q = m.loc[full, ["ticker", "yes_bid", "yes_ask"]]
     q.to_csv(PROCESSED / "kalshi_quotes.csv", index=False)
     return q
 

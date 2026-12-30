@@ -58,3 +58,7 @@ winter as filters. Same capital, risk per trade, stop, cost and verdict rules.
 - Short UNG can lose more than planned in a price spike; the stop limits further trades, not the size of a gap.
 
 No second redesign of any gas strategy will be made on this data.
+
+## Steady sample size (fixed 2026-12-30, before tuning)
+Quotes come from a fixed random order of city-days (seed 7). Tuning and held-back scoring use the first 500 complete
+city-days, about two thirds of them before 2026. The sample is not extended in response to results.

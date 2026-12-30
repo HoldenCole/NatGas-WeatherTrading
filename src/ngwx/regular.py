@@ -32,3 +32,22 @@ def regular_trades(f: pd.DataFrame, threshold: float, hold: int, direction: int,
                      "notional": notional, "ret": side * ret, "pnl": side * ret * notional - cost})
         i += hold
     return pd.DataFrame(rows, columns=["entry", "exit", "unit", "side", "units", "notional", "ret", "pnl"])
+
+
+def decay_trades(f: pd.DataFrame, hold: int, storage_filter: bool, skip_winter: bool) -> pd.DataFrame:
+    """Short UNG in `hold`-day blocks to collect its futures-roll cost."""
+    rows, i, idx = [], 0, f.index
+    ung, vol, sur = (f[c].to_numpy() for c in ("ung", "vol", "surplus"))
+    while i < len(f) - hold:
+        if (not np.isfinite(vol[i]) or (storage_filter and not sur[i] > 0)
+                or (skip_winter and idx[i].month in (11, 12, 1, 2))):
+            i += 1
+            continue
+        move = 2 * vol[i] * np.sqrt(hold)
+        notional = min(RISK_PER_TRADE["regular"] / move, CAPITAL["regular"])
+        cost = 2 * UNG_COST * notional + BORROW * hold / 252 * notional + 2.0
+        ret = 1 - ung[i + hold] / ung[i]
+        rows.append({"entry": idx[i], "exit": idx[i + hold], "unit": "UNG", "side": -1, "units": notional / ung[i],
+                     "notional": notional, "ret": ret, "pnl": ret * notional - cost})
+        i += hold
+    return pd.DataFrame(rows, columns=["entry", "exit", "unit", "side", "units", "notional", "ret", "pnl"])

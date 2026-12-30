@@ -20,11 +20,12 @@ from .backtest import apply_stop, summary
 from .config import CAPITAL, GAS_HOLDOUT, KALSHI_HOLDOUT, PROCESSED, ROOT, STOP_LOSS
 from .features import daily_features, storage_nowcast
 from .highrisk import highrisk_trades
-from .regular import regular_trades
+from .regular import decay_trades, regular_trades
 from .steady import calibrate, score_markets, steady_trades
 
 REPORTS = ROOT / "reports"
 MIN_TRADES = 30
+SLEEVE = {"decay": "regular"}      # the redesigned regular strategy uses the same capital
 
 
 def load(name, *dates, index=None):
@@ -49,7 +50,19 @@ def gas_features() -> pd.DataFrame:
     return f
 
 
+def decay_features() -> pd.DataFrame:
+    """Longer history than the forecast archive allows."""
+    p = load("prices", "date", index="date")
+    st = load("storage", "week_ending", "release", index="week_ending").set_index("release")["surplus_pct"].dropna()
+    f = pd.DataFrame({"ung": p["ung_close"]})
+    f["vol"] = np.log(f["ung"]).diff().rolling(20).std()
+    f["surplus"] = st.reindex(st.index.union(f.index)).ffill(limit=10).reindex(f.index)
+    return f[f.index >= "2015-01-15"]
+
+
 GRIDS = {
+    "decay": [dict(hold=h, storage_filter=s, skip_winter=w)
+              for h, s, w in itertools.product([5, 10], [False, True], [False, True])],
     "regular": [dict(threshold=t, hold=h, direction=d, storage_filter=s)
                 for t, h, d, s in itertools.product([0.5, 1.0, 1.5], [2, 5, 10], [1, -1], [False, True])],
     "highrisk": [dict(signal=g, threshold=t, hold=h, direction=d)
@@ -60,6 +73,8 @@ GRIDS = {
 
 
 def run(name: str, data: pd.DataFrame, p: dict) -> pd.DataFrame:
+    if name == "decay":
+        return decay_trades(data, **p)
     if name == "regular":
         return regular_trades(data, **p)
     if name == "highrisk":
@@ -69,7 +84,7 @@ def run(name: str, data: pd.DataFrame, p: dict) -> pd.DataFrame:
 
 
 def grid(name: str, data: pd.DataFrame) -> pd.DataFrame:
-    rows = [{"params": p, **summary(run(name, data, p), CAPITAL[name])} for p in GRIDS[name]]
+    rows = [{"params": p, **summary(run(name, data, p), CAPITAL[SLEEVE.get(name, name)])} for p in GRIDS[name]]
     return pd.DataFrame(rows)
 
 
@@ -80,6 +95,8 @@ def best(g: pd.DataFrame) -> pd.Series | None:
 
 def luck(name: str, data: pd.DataFrame, observed_t: float, runs: int = 100) -> float:
     """Share of date-shifted signals whose best grid result matches the real one."""
+    if name == "decay":
+        return decay_luck(data, observed_t)
     cols = {"regular": ["rev_z", "surplus"], "highrisk": ["cold_z", "stor_z"]}[name]
     rng, hits = np.random.default_rng(1), 0
     for _ in range(runs):
@@ -90,6 +107,21 @@ def luck(name: str, data: pd.DataFrame, observed_t: float, runs: int = 100) -> f
         b = best(grid(name, fake))
         hits += b is not None and b["t"] >= observed_t
     return (hits + 1) / (runs + 1)
+
+
+def decay_luck(data: pd.DataFrame, observed_t: float, runs: int = 300) -> float:
+    """Same grid on returns whose sign is flipped at random in 20-day blocks: no drift to collect."""
+    rng, hits = np.random.default_rng(1), 0
+    r = np.log(data["ung"]).diff().fillna(0).to_numpy()
+    for _ in range(runs):
+        sign = np.repeat(rng.choice([-1, 1], len(r) // 20 + 1), 20)[:len(r)]
+        fake = data.assign(ung=100 * np.exp(np.cumsum(r * sign)))
+        b = best(grid("decay", fake))
+        hits += b is not None and b["t"] >= observed_t
+    return (hits + 1) / (runs + 1)
+
+
+DATA = {"decay": decay_features, "regular": gas_features, "highrisk": gas_features, "steady": lambda: steady_data()}
 
 
 def steady_data() -> pd.DataFrame:
@@ -108,7 +140,7 @@ def tune(names) -> None:
     path = REPORTS / "frozen.json"
     frozen = json.loads(path.read_text()) if path.exists() else {}
     for name in names:
-        data = split(name, steady_data() if name == "steady" else gas_features(), False)
+        data = split(name, DATA[name](), False)
         g = grid(name, data)
         g.to_csv(REPORTS / f"tuning_{name}.csv", index=False)
         b = best(g)
@@ -126,10 +158,10 @@ def holdout(names) -> None:
     results = json.loads(path.read_text()) if path.exists() else {}
     for name in names:
         fz = frozen[name]
-        data = split(name, steady_data() if name == "steady" else gas_features(), True)
+        data = split(name, DATA[name](), True)
         t = run(name, data, fz["params"])
-        s = summary(apply_stop(t, STOP_LOSS[name]), CAPITAL[name])
-        s["pnl_without_stop"] = summary(t, CAPITAL[name])["pnl"]
+        s = summary(apply_stop(t, STOP_LOSS[SLEEVE.get(name, name)]), CAPITAL[SLEEVE.get(name, name)])
+        s["pnl_without_stop"] = summary(t, CAPITAL[SLEEVE.get(name, name)])["pnl"]
         t.to_csv(REPORTS / f"holdout_trades_{name}.csv", index=False)
         passed = fz["tuning"]["t"] >= 2 and fz.get("luck", 0) <= 0.10 and s["pnl"] > 0 and s["t"] >= 1
         results[name] = {**fz, "holdout": s, "verdict": "paper trade" if passed else "drop"}

@@ -1,0 +1,9 @@
+params,trades,pnl,return,win,max_dd,sharpe,t
+"{'hold': 5, 'storage_filter': False, 'skip_winter': False}",501,-1712.86,-0.4894,0.477,-2483.8,-0.43,-1.4
+"{'hold': 5, 'storage_filter': False, 'skip_winter': True}",347,-2402.39,-0.6864,0.467,-2859.92,-0.79,-2.52
+"{'hold': 5, 'storage_filter': True, 'skip_winter': False}",290,64.61,0.0185,0.503,-609.26,0.02,0.07
+"{'hold': 5, 'storage_filter': True, 'skip_winter': True}",185,-330.47,-0.0944,0.503,-916.56,-0.15,-0.48
+"{'hold': 10, 'storage_filter': False, 'skip_winter': False}",250,-669.14,-0.1912,0.52,-1363.47,-0.24,-0.77
+"{'hold': 10, 'storage_filter': False, 'skip_winter': True}",177,-1488.6,-0.4253,0.469,-1834.74,-0.62,-1.97
+"{'hold': 10, 'storage_filter': True, 'skip_winter': False}",149,247.07,0.0706,0.544,-413.63,0.12,0.38
+"{'hold': 10, 'storage_filter': True, 'skip_winter': True}",94,-22.85,-0.0065,0.5,-432.75,-0.02,-0.05
