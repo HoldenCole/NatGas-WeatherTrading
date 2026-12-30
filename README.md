@@ -38,6 +38,11 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 ```
 Tables are in `data/processed/`; raw downloads are cached in `data/raw/` and not committed.
 
+## Daily recording
+`python -m ngwx.record` saves the next day's high and low temperature markets for seven cities, with every order-book
+level, to `data/recorded/`. A scheduled task runs it at 22:07 UTC each day, just after the backtest's decision time.
+It only reads public data. These days are new to every strategy, so they are the final test before real money.
+
 ## Known limits
 - Option premiums are Black-Scholes values, not quotes. Costs are assumptions: 8% of value each way plus commission.
 - Storage history includes later revisions by EIA.
