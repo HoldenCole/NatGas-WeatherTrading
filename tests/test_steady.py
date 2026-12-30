@@ -43,3 +43,20 @@ def test_calibration_ignores_the_last_two_days():
     obs.loc[obs.index[-2:], "high"] = 500
     b = calibrate(fc, obs).set_index("date").loc[days[-1]]
     assert a["mean"] == b["mean"] and a["sd"] == b["sd"]
+
+
+def test_longshot_sells_one_cheap_bucket_per_city_day():
+    from ngwx.steady import longshot_trades
+    m = pd.concat([row(ticker="A", yes_bid=0.05, yes_ask=0.07, won=0), row(ticker="B", yes_bid=0.12, yes_ask=0.14, won=0),
+                   row(ticker="C", yes_bid=0.60, yes_ask=0.62, won=1)], ignore_index=True)
+    t = longshot_trades(m, 0.20)
+    assert list(t["ticker"]) == ["B"] and t["cost"].iloc[0] == 0.88 and t["pnl"].iloc[0] > 0
+
+
+def test_redrawn_outcomes_follow_prices_with_one_winner():
+    from ngwx.steady import redraw_outcomes
+    m = pd.concat([row(ticker="A", yes_bid=0.19, yes_ask=0.21), row(ticker="B", yes_bid=0.79, yes_ask=0.81)], ignore_index=True)
+    rng = np.random.default_rng(0)
+    draws = np.array([redraw_outcomes(m, rng).to_numpy() for _ in range(2000)])
+    assert (draws.sum(axis=1) == 1).all()
+    assert draws[:, 0].mean() == pytest.approx(0.2, abs=0.03)

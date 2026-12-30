@@ -39,3 +39,15 @@ def test_revision_compares_the_same_days_and_skips_gaps():
     out = revision(pd.DataFrame(rows))
     assert list(out.index) == [pd.Timestamp("2025-01-02")]       # Jan 4 has no Jan 3 run to compare with
     assert out.iloc[0] == 16.0
+
+
+def test_overnight_revision_uses_previous_session_and_same_days():
+    from ngwx.features import overnight_revision
+
+    def run(day, hour, level):
+        r = pd.Timestamp(day)
+        return pd.DataFrame([{"runtime": r + pd.Timedelta(hours=hour), "date": r + pd.Timedelta(days=k),
+                              "hdd": float(level), "cdd": 0.0} for k in range(1, 11)])
+    fri, mon = "2025-01-10", "2025-01-13"
+    out = overnight_revision(run(mon, 7, 23), run(fri, 13, 20), pd.to_datetime([fri, mon]))
+    assert out.to_dict() == {pd.Timestamp(mon): 18.0}

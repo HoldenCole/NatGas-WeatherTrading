@@ -82,3 +82,19 @@ def daily_features(prices, storage, observed, fc) -> pd.DataFrame:
     st = storage.dropna(subset=["surplus_pct"]).set_index("release")["surplus_pct"]
     f["surplus"] = st.reindex(st.index.union(f.index)).ffill(limit=10).reindex(f.index)
     return f
+
+
+def overnight_revision(morning: pd.DataFrame, midday: pd.DataFrame, sessions: pd.DatetimeIndex) -> pd.Series:
+    """Per session: this morning's 07Z forecast minus the previous session's 13Z forecast, summed over
+    the same calendar days (1-6 ahead). Everything in it is known before that session's open."""
+    def table(d):
+        d = d.assign(dd=d["hdd"] + d["cdd"], run=d["runtime"].dt.normalize())
+        return d.pivot_table(index="run", columns="date", values="dd")
+    am, mid, out = table(morning), table(midday), {}
+    for prev, day in zip(sessions[:-1], sessions[1:]):
+        days = [day + pd.Timedelta(days=k) for k in range(1, 7)]
+        if day in am.index and prev in mid.index and all(d in am.columns and d in mid.columns for d in days):
+            diff = am.loc[day, days] - mid.loc[prev, days]
+            if diff.notna().all():
+                out[day] = diff.sum()
+    return pd.Series(out, dtype=float)

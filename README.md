@@ -5,17 +5,19 @@ Research and backtests only. Nothing here can place an order.
 ## Results so far (sized for $10,000)
 
 Settings were chosen on the early period, frozen, then scored once on held-back data (gas: 2025-2026).
-To pass, a strategy needs a tuning t-statistic of 2, at most a 10% chance of being luck, and a held-back profit with t of at least 1.
+To pass, a strategy needs a tuning t-statistic of 2, a luck probability of at most 10% divided by the number of ideas tried on that market, and a held-back profit with t of at least 1.
 
 | Strategy | Tuning | Held back | Verdict |
 |---|---|---|---|
 | Regular: follow forecast changes when storage agrees | +$607, t 1.6, luck 24% | -$83 (32 trades) | drop |
 | Regular, redesign: short UNG for its roll cost | +$247, t 0.4, luck 7% | -$127 (41 trades) | drop |
 | High risk: UNG option spreads (modelled prices) | -$1,895, t -3.7 | -$513, stopped out (9 trades) | drop |
+| Regular, idea 4: trade UNG from open to close on overnight forecast changes | -$147, t -0.5 | not scored | drop |
 | Steady: Kalshi daily highs | pending | pending | pending |
 
 ## What the data shows
 - Gas prices react to forecast changes the same day (correlation 0.22) and almost not at all the next day (0.02).
+  Overnight changes are already in the opening gap (0.23); nothing is left from open to close (-0.03).
 - Degree days predict the weekly storage change within 20 Bcf on average, against 32 Bcf for the five-year average.
   Whether that beats analysts is untested: there is no free history of analyst estimates.
 - UNG volatility runs near 66% a year in January and 38% in August.

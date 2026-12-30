@@ -80,3 +80,28 @@ def steady_trades(scored: pd.DataFrame, min_edge: float, model_weight: float) ->
         return pd.DataFrame(columns=["entry", "exit", "station", "ticker", "side", "contracts", "cost", "prob", "edge", "pnl"])
     t = pd.DataFrame(rows).sort_values("edge", ascending=False)
     return t.drop_duplicates(["station", "exit"]).sort_values("exit").reset_index(drop=True)
+
+
+def longshot_trades(scored: pd.DataFrame, max_price: float) -> pd.DataFrame:
+    """Sell one cheap bucket per city-day: the dearest one still priced between 3 cents and `max_price`.
+    Uses prices only, no forecast."""
+    m = scored[(scored["yes_bid"] >= 0.03) & (scored["yes_ask"] < 1) & (scored["yes_bid"] < scored["yes_ask"])]
+    m = m[(m["yes_bid"] + m["yes_ask"]) / 2 <= max_price]
+    m = m.sort_values("yes_bid", ascending=False).drop_duplicates(["station", "date"])
+    rows = []
+    for r in m.itertuples():
+        cost = 1 - r.yes_bid
+        n = min(int(RISK_PER_TRADE["steady"] / (cost + 0.07 * cost * (1 - cost))), MAX_CONTRACTS)
+        rows.append({"entry": r.date - pd.Timedelta(days=1), "exit": r.date, "station": r.station, "ticker": r.ticker,
+                     "side": "no", "contracts": n, "cost": cost, "pnl": n * (1 - r.won - cost) - taker_fee(n, cost)})
+    cols = ["entry", "exit", "station", "ticker", "side", "contracts", "cost", "pnl"]
+    return pd.DataFrame(rows, columns=cols).sort_values("exit").reset_index(drop=True)
+
+
+def redraw_outcomes(scored: pd.DataFrame, rng: np.random.Generator) -> pd.Series:
+    """Pretend Kalshi's prices are exactly right: draw one winning bucket per city-day from them."""
+    mid = ((scored["yes_bid"] + scored["yes_ask"]) / 2).where(scored["yes_ask"] - scored["yes_bid"] < 1, 0.005)
+    # Gumbel trick: the largest log-weight plus noise is a draw in proportion to the weights.
+    key = np.log(mid.clip(lower=1e-4)) + rng.gumbel(size=len(mid))
+    top = key.groupby([scored["station"], scored["date"]]).transform("max")
+    return (key == top).astype(int)

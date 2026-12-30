@@ -76,8 +76,17 @@ def build_city(start=2023, end=2026) -> pd.DataFrame:
 
 def build_gas(start=2020, end=2026) -> pd.DataFrame:
     """13Z extended run (about 11 days ahead) for the gas-demand stations."""
-    df = national_degree_days({s: fetch_runs(s, "NBE", 13, start, end) for s in GAS_STATIONS}, GAS_STATIONS)
-    df.to_csv(PROCESSED / "forecasts_gas.csv", index=False, float_format="%.4g")
+    return _gas(13, "forecasts_gas", start, end)
+
+
+def build_gas_morning(start=2020, end=2026) -> pd.DataFrame:
+    """07Z extended run, out several hours before the stock market opens."""
+    return _gas(7, "forecasts_gas_morning", start, end)
+
+
+def _gas(hour: int, name: str, start: int, end: int) -> pd.DataFrame:
+    df = national_degree_days({s: fetch_runs(s, "NBE", hour, start, end) for s in GAS_STATIONS}, GAS_STATIONS)
+    df.to_csv(PROCESSED / f"{name}.csv", index=False, float_format="%.4g")
     return df
 
 
@@ -96,4 +105,4 @@ def build_observed(first=2023, last=2026) -> pd.DataFrame:
 
 
 def build():
-    return build_observed(), build_city(), build_gas()
+    return build_observed(), build_city(), build_gas(), build_gas_morning()

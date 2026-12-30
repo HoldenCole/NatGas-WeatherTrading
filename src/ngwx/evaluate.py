@@ -5,8 +5,9 @@
 
 Verdict rule, fixed before any result was seen. Paper trade only if all hold:
   - tuning t-statistic of at least 2,
-  - luck probability at most 10% (gas strategies: how often the best of the same grid does as
-    well when the signal is shifted to unrelated dates),
+  - luck probability at most 10% divided by the number of ideas tried on that market. For gas it is how
+    often the best of the same grid does as well with the signal on unrelated dates; for Kalshi, how
+    often it does as well when outcomes are redrawn as if the market's prices were exactly right,
   - held-back profit is positive with a t-statistic of at least 1.
 """
 import itertools
@@ -18,14 +19,22 @@ import pandas as pd
 
 from .backtest import apply_stop, summary
 from .config import CAPITAL, GAS_HOLDOUT, KALSHI_HOLDOUT, PROCESSED, ROOT, STOP_LOSS
-from .features import daily_features, storage_nowcast
+from .features import daily_features, overnight_revision, storage_nowcast
 from .highrisk import highrisk_trades
-from .regular import decay_trades, regular_trades
-from .steady import calibrate, score_markets, steady_trades
+from .regular import decay_trades, open_trades, regular_trades
+from .steady import calibrate, longshot_trades, redraw_outcomes, score_markets, steady_trades, taker_fee
 
 REPORTS = ROOT / "reports"
 MIN_TRADES = 30
-SLEEVE = {"decay": "regular"}      # the redesigned regular strategy uses the same capital
+IDEAS_TRIED = {"gas": 4, "kalshi": 2}      # raise this with every new idea: it tightens the luck limit
+KALSHI = ("steady", "longshot")
+
+
+def luck_limit(name: str) -> float:
+    return 0.10 / IDEAS_TRIED["kalshi" if name in KALSHI else "gas"]
+
+
+SLEEVE = {"decay": "regular", "open": "regular", "longshot": "steady"}      # the redesigned regular strategy uses the same capital
 
 
 def load(name, *dates, index=None):
@@ -60,7 +69,18 @@ def decay_features() -> pd.DataFrame:
     return f[f.index >= "2015-01-15"]
 
 
+def open_features() -> pd.DataFrame:
+    p = load("prices", "date", index="date")
+    f = pd.DataFrame({"open": p["ung_open"], "ung": p["ung_close"]})
+    f["vol"] = np.log(f["ung"]).diff().rolling(20).std().shift(1)       # up to yesterday's close
+    n = overnight_revision(load("forecasts_gas_morning", "runtime", "date"), load("forecasts_gas", "runtime", "date"), f.index)
+    f["night_z"] = (n / n.rolling(250, min_periods=60).std().shift(1)).reindex(f.index)
+    return f[f.index >= "2020-10-01"]
+
+
 GRIDS = {
+    "longshot": [dict(max_price=x) for x in (0.10, 0.20, 0.30)],
+    "open": [dict(threshold=t, direction=d) for t, d in itertools.product([0.5, 1.0, 1.5], [1, -1])],
     "decay": [dict(hold=h, storage_filter=s, skip_winter=w)
               for h, s, w in itertools.product([5, 10], [False, True], [False, True])],
     "regular": [dict(threshold=t, hold=h, direction=d, storage_filter=s)
@@ -75,6 +95,10 @@ GRIDS = {
 def run(name: str, data: pd.DataFrame, p: dict) -> pd.DataFrame:
     if name == "decay":
         return decay_trades(data, **p)
+    if name == "longshot":
+        return longshot_trades(data, **p)
+    if name == "open":
+        return open_trades(data, **p)
     if name == "regular":
         return regular_trades(data, **p)
     if name == "highrisk":
@@ -95,9 +119,11 @@ def best(g: pd.DataFrame) -> pd.Series | None:
 
 def luck(name: str, data: pd.DataFrame, observed_t: float, runs: int = 100) -> float:
     """Share of date-shifted signals whose best grid result matches the real one."""
+    if name in KALSHI:
+        return kalshi_luck(name, data, observed_t)
     if name == "decay":
         return decay_luck(data, observed_t)
-    cols = {"regular": ["rev_z", "surplus"], "highrisk": ["cold_z", "stor_z"]}[name]
+    cols = {"open": ["night_z"], "regular": ["rev_z", "surplus"], "highrisk": ["cold_z", "stor_z"]}[name]
     rng, hits = np.random.default_rng(1), 0
     for _ in range(runs):
         k = int(rng.integers(40, len(data) - 40))
@@ -121,7 +147,25 @@ def decay_luck(data: pd.DataFrame, observed_t: float, runs: int = 300) -> float:
     return (hits + 1) / (runs + 1)
 
 
-DATA = {"decay": decay_features, "regular": gas_features, "highrisk": gas_features, "steady": lambda: steady_data()}
+def kalshi_luck(name: str, data: pd.DataFrame, observed_t: float, runs: int = 1000) -> float:
+    """Trades are chosen from prices and forecasts, so only their outcomes need redrawing."""
+    sets = [t.assign(fee=[taker_fee(n, c) for n, c in zip(t["contracts"], t["cost"])])
+            for t in (run(name, data, p) for p in GRIDS[name]) if len(t) >= MIN_TRADES]
+    rng, hits = np.random.default_rng(1), 0
+    for _ in range(runs):
+        won = pd.Series(redraw_outcomes(data, rng).to_numpy(), index=data["ticker"].to_numpy())
+        ts = []
+        for t in sets:
+            w = won.loc[t["ticker"]].to_numpy()
+            w = np.where(t["side"] == "yes", w, 1 - w)
+            daily = pd.Series(t["contracts"].to_numpy() * (w - t["cost"].to_numpy()) - t["fee"].to_numpy()).groupby(t["exit"].to_numpy()).sum()
+            ts.append(daily.mean() / daily.std() * np.sqrt(len(daily)))
+        hits += max(ts, default=-np.inf) >= observed_t
+    return (hits + 1) / (runs + 1)
+
+
+DATA = {"open": open_features, "decay": decay_features, "regular": gas_features, "highrisk": gas_features, "steady": lambda: steady_data(),
+        "longshot": lambda: steady_data()}
 
 
 def steady_data() -> pd.DataFrame:
@@ -130,8 +174,8 @@ def steady_data() -> pd.DataFrame:
 
 
 def split(name: str, data: pd.DataFrame, held_back: bool) -> pd.DataFrame:
-    cut = KALSHI_HOLDOUT if name == "steady" else GAS_HOLDOUT
-    when = data["date"] if name == "steady" else data.index
+    cut = KALSHI_HOLDOUT if name in KALSHI else GAS_HOLDOUT
+    when = data["date"] if name in KALSHI else data.index
     return data[when >= cut] if held_back else data[when < cut]
 
 
@@ -144,9 +188,11 @@ def tune(names) -> None:
         g = grid(name, data)
         g.to_csv(REPORTS / f"tuning_{name}.csv", index=False)
         b = best(g)
+        if b is None:
+            print(name, "has too few trades to judge")
+            continue
         frozen[name] = {"params": b["params"], "tuning": {k: float(b[k]) for k in g.columns if k != "params"}}
-        if name != "steady":
-            frozen[name]["luck"] = round(luck(name, data, b["t"]), 3)
+        frozen[name]["luck"] = round(float(luck(name, data, b["t"])), 3)
         print(name, frozen[name], flush=True)
         print(g.sort_values("t", ascending=False).head(6).to_string(), flush=True)
     path.write_text(json.dumps(frozen, indent=2) + "\n")
@@ -163,7 +209,7 @@ def holdout(names) -> None:
         s = summary(apply_stop(t, STOP_LOSS[SLEEVE.get(name, name)]), CAPITAL[SLEEVE.get(name, name)])
         s["pnl_without_stop"] = summary(t, CAPITAL[SLEEVE.get(name, name)])["pnl"]
         t.to_csv(REPORTS / f"holdout_trades_{name}.csv", index=False)
-        passed = fz["tuning"]["t"] >= 2 and fz.get("luck", 0) <= 0.10 and s["pnl"] > 0 and s["t"] >= 1
+        passed = fz["tuning"]["t"] >= 2 and fz["luck"] <= luck_limit(name) and s["pnl"] > 0 and s["t"] >= 1
         results[name] = {**fz, "holdout": s, "verdict": "paper trade" if passed else "drop"}
         print(name, json.dumps(results[name], default=float))
     path.write_text(json.dumps(results, indent=2, default=float) + "\n")

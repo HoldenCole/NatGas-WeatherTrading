@@ -51,3 +51,14 @@ def decay_trades(f: pd.DataFrame, hold: int, storage_filter: bool, skip_winter: 
                      "notional": notional, "ret": ret, "pnl": ret * notional - cost})
         i += hold
     return pd.DataFrame(rows, columns=["entry", "exit", "unit", "side", "units", "notional", "ret", "pnl"])
+
+
+def open_trades(f: pd.DataFrame, threshold: float, direction: int) -> pd.DataFrame:
+    """Buy or short UNG at the open on the overnight forecast change, out at the same day's close."""
+    d = f[(f["night_z"].abs() >= threshold) & f["vol"].notna()]
+    side = np.sign(d["night_z"]) * direction
+    notional = (RISK_PER_TRADE["regular"] / (2 * d["vol"])).clip(upper=CAPITAL["regular"])
+    ret = side * (d["ung"] / d["open"] - 1)
+    return pd.DataFrame({"entry": d.index, "exit": d.index, "unit": "UNG", "side": side.values,
+                         "units": (notional / d["open"]).values, "notional": notional.values, "ret": ret.values,
+                         "pnl": (ret * notional - 2 * UNG_COST * notional - 2.0).values})

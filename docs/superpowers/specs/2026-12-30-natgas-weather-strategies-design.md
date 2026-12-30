@@ -78,3 +78,10 @@ This replaces the "no second redesign" rule. Searching until something passes fi
 | 6 | Kalshi | "Longshot": sell buckets priced cheaply | bettors tend to overpay for unlikely outcomes | highest price sold 0.10/0.20/0.30 |
 
 Idea 4: 2-sigma one-day sizing on the $100 budget, same UNG costs as before. Tuning before 2025, minimum 30 trades.
+
+Idea 4 result: dropped on the tuning years (best version -$147, t -0.5). The overnight forecast change correlates 0.23
+with UNG's opening gap and -0.03 with the move from open to close: it is priced before the open. Held-back years were
+not scored.
+
+Kalshi luck test (written before results): redraw every city-day's outcome as if the quoted prices were exactly right,
+1,000 times, and count how often the best of the grid does as well as the real one. Limit 5% (two ideas).
