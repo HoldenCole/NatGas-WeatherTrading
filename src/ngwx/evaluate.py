@@ -23,19 +23,20 @@ from .config import CAPITAL, GAS_HOLDOUT, KALSHI_HOLDOUT, LOWS_HOLDOUT, PROCESSE
 from .features import daily_features, overnight_revision, storage_nowcast
 from .highrisk import highrisk_trades
 from .regular import decay_trades, open_trades, regular_trades
+from .sameday import DAY_HOURS, calibrated_days, score_day_markets
 from .steady import calibrate, longshot_trades, maker_trades, redraw_outcomes, score_markets, steady_trades, taker_fee
 
 REPORTS = ROOT / "reports"
 MIN_TRADES = 30
-IDEAS_TRIED = {"gas": 4, "kalshi": 4}      # raise this with every new idea: it tightens the luck limit
-KALSHI = ("steady", "longshot", "lows", "maker")
+IDEAS_TRIED = {"gas": 4, "kalshi": 5}      # raise this with every new idea: it tightens the luck limit
+KALSHI = ("steady", "longshot", "lows", "maker", "sameday")
 
 
 def luck_limit(name: str) -> float:
     return 0.10 / IDEAS_TRIED["kalshi" if name in KALSHI else "gas"]
 
 
-SLEEVE = {"decay": "regular", "open": "regular", "longshot": "steady", "lows": "steady", "maker": "steady"}      # the redesigned regular strategy uses the same capital
+SLEEVE = {"decay": "regular", "open": "regular", "longshot": "steady", "lows": "steady", "maker": "steady", "sameday": "steady"}      # the redesigned regular strategy uses the same capital
 
 
 def load(name, *dates, index=None):
@@ -94,11 +95,17 @@ GRIDS = {
 GRIDS["lows"] = GRIDS["steady"]
 GRIDS["maker"] = [dict(min_gap=g, improve=k, hours=h)
                   for g, k, h in itertools.product([0.03, 0.05, 0.08], [0.0, 0.01], [2, 8])]
+GRIDS["sameday"] = [dict(hour=h, min_edge=e, model_weight=w)
+                    for h, e, w in itertools.product(DAY_HOURS, [0.03, 0.06, 0.10], [0.5, 1.0])]
 
 
 def run(name: str, data: pd.DataFrame, p: dict) -> pd.DataFrame:
     if name == "decay":
         return decay_trades(data, **p)
+    if name == "sameday":
+        q = dict(p)
+        t = steady_trades(data[data["hour"] == q.pop("hour")], **q)
+        return t.assign(entry=t["exit"])
     if name == "maker":
         return maker_trades(data, low_tape(), **p)
     if name == "longshot":
@@ -125,6 +132,8 @@ def best(g: pd.DataFrame) -> pd.Series | None:
 
 def luck(name: str, data: pd.DataFrame, observed_t: float, runs: int = 100) -> float:
     """Share of date-shifted signals whose best grid result matches the real one."""
+    if name == "sameday":
+        return sameday_luck(data, observed_t)
     if name == "maker":
         return maker_luck(data, observed_t)
     if name in KALSHI:
@@ -172,6 +181,26 @@ def kalshi_luck(name: str, data: pd.DataFrame, observed_t: float, runs: int = 10
     return (hits + 1) / (runs + 1)
 
 
+def sameday_luck(data: pd.DataFrame, observed_t: float, runs: int = 1000) -> float:
+    """As kalshi_luck, redrawing outcomes separately from the prices quoted at each decision time."""
+    sets = {h: [t.assign(fee=[taker_fee(n, c) for n, c in zip(t["contracts"], t["cost"])])
+                for t in (run("sameday", data, p) for p in GRIDS["sameday"] if p["hour"] == h) if len(t) >= MIN_TRADES]
+            for h in DAY_HOURS}
+    rng, hits = np.random.default_rng(1), 0
+    for _ in range(runs):
+        ts = [-np.inf]
+        for h, trades in sets.items():
+            d = data[data["hour"] == h]
+            won = pd.Series(redraw_outcomes(d, rng).to_numpy(), index=d["ticker"].to_numpy())
+            for t in trades:
+                w = won.loc[t["ticker"]].to_numpy()
+                pnl = t["contracts"] * (np.where(t["side"] == "yes", w, 1 - w) - t["cost"]) - t["fee"]
+                daily = pnl.groupby(t["exit"]).sum()
+                ts.append(daily.mean() / daily.std() * np.sqrt(len(daily)))
+        hits += max(ts) >= observed_t
+    return (hits + 1) / (runs + 1)
+
+
 def maker_luck(data: pd.DataFrame, observed_t: float, runs: int = 1000) -> float:
     """Flip the sign of each date's result at random, the same way for every version."""
     sets = [t.groupby("exit")["pnl"].sum() for t in (run("maker", data, p) for p in GRIDS["maker"]) if len(t) >= MIN_TRADES]
@@ -192,7 +221,12 @@ def low_tape() -> pd.DataFrame:
 
 DATA = {"open": open_features, "decay": decay_features, "regular": gas_features, "highrisk": gas_features, "steady": lambda: steady_data(),
         "longshot": lambda: steady_data(), "lows": lambda: steady_data("low"),
-        "maker": lambda: steady_data("low")}
+        "maker": lambda: steady_data("low"), "sameday": lambda: sameday_data()}
+
+
+def sameday_data() -> pd.DataFrame:
+    days = calibrated_days(load("sameday", "date"), load("observed", "date"))
+    return score_day_markets(load("kalshi_low_markets", "date"), load("kalshi_low_day_quotes"), days)
 
 
 def steady_data(kind: str = "high") -> pd.DataFrame:
@@ -202,7 +236,7 @@ def steady_data(kind: str = "high") -> pd.DataFrame:
 
 
 def split(name: str, data: pd.DataFrame, held_back: bool) -> pd.DataFrame:
-    cut = LOWS_HOLDOUT if name in ("lows", "maker") else KALSHI_HOLDOUT if name in KALSHI else GAS_HOLDOUT
+    cut = LOWS_HOLDOUT if name in ("lows", "maker", "sameday") else KALSHI_HOLDOUT if name in KALSHI else GAS_HOLDOUT
     when = data["date"] if name in KALSHI else data.index
     return data[when >= cut] if held_back else data[when < cut]
 

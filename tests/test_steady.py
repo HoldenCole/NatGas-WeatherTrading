@@ -92,5 +92,5 @@ def test_resting_orders_fill_only_from_worse_prices_in_time():
 def test_both_daily_low_ideas_hold_back_from_july():
     from ngwx.evaluate import split
     d = pd.DataFrame({"date": pd.to_datetime(["2026-06-30", "2026-07-01"])})
-    for name in ("lows", "maker"):
+    for name in ("lows", "maker", "sameday"):
         assert split(name, d, False)["date"].tolist() == [pd.Timestamp("2026-06-30")]

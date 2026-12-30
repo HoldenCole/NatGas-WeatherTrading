@@ -10,6 +10,7 @@ def test_parse_report_reads_temperature_and_six_hour_minimum():
     t, lo = parse_report("KMDW 121253Z 30005KT 10SM CLR M12/M15 A2998 RMK AO2 SLP144 T11171150 11100 21133")
     assert np.isclose(t, 10.94) and np.isclose(lo, 8.06)
     assert np.isnan(parse_report("KNYC 090651Z AUTO 14/01 A2998 RMK AO2 SLP144 T01440011")[1])
+    assert np.isnan(parse_report("KMDW 121253Z 20020G28KT 20/10 A2998 RMK AO2 PK WND 20028/1215 T02000100")[1])
 
 
 def test_day_minimum_ignores_windows_reaching_before_the_day():
@@ -38,3 +39,12 @@ def test_calibration_uses_only_results_two_days_old():
     b = calibrated_days(late, off2).set_index("date")
     assert a.loc[dates[-1], "rest_mean"] == b.loc[dates[-1], "rest_mean"] == 50
     assert a.loc[dates[-1], "m0"] == b.loc[dates[-1], "m0"]
+
+
+def test_rest_of_day_forecast_starts_from_the_current_reading():
+    from ngwx.sameday import rest_of_day_forecast
+    at = pd.Timestamp
+    run = pd.DataFrame({"ftime": [at("2026-03-10 18:00"), at("2026-03-11 00:00"), at("2026-03-11 06:00")], "tmp": [60.0, 50.0, 44.0]})
+    assert rest_of_day_forecast(run, at("2026-03-10 15:00"), at("2026-03-11 00:00"), 40.0) == 40.0
+    assert np.isclose(rest_of_day_forecast(run, at("2026-03-10 15:00"), at("2026-03-11 05:00"), 52.0), 45.0)
+    assert np.isnan(rest_of_day_forecast(run, at("2026-03-10 15:00"), at("2026-03-11 07:00"), 52.0))

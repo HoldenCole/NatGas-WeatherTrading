@@ -1,6 +1,7 @@
 """Daily-low odds during the day itself, from public airport readings and the morning forecast."""
 import io
 import re
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import pandas as pd
@@ -23,7 +24,7 @@ def c_to_f(sign: str, tenths: str) -> float:
 def parse_report(metar: str) -> tuple[float, float]:
     """(temperature, 6-hour minimum) in F from the remarks of one airport report; NaN where absent."""
     rmk = metar.partition(" RMK ")[2]
-    t, lo = re.search(r"\bT([01])(\d{3})[01]\d{3}\b", rmk), re.search(r"(?<= )2([01])(\d{3})\b", rmk)
+    t, lo = re.search(r"\bT([01])(\d{3})[01]\d{3}\b", rmk), re.search(r" 1[01]\d{3} 2([01])(\d{3})(?= |$)", rmk)      # always follows the 6-hour maximum
     return (c_to_f(*t.groups()) if t else np.nan), (c_to_f(*lo.groups()) if lo else np.nan)
 
 
@@ -48,14 +49,15 @@ def day_minimum(d: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> floa
     return float(np.nanmin([np.inf, d["temp"].min(), six.min()]))
 
 
-def rest_of_day_forecast(run: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp) -> float:
-    """Lowest forecast temperature between two times, straight lines between the 3-hour steps."""
+def rest_of_day_forecast(run: pd.DataFrame, start: pd.Timestamp, end: pd.Timestamp, now_temp: float) -> float:
+    """Lowest temperature from the latest reading at `start` through the forecast's 3-hour steps to `end`."""
     run = run.dropna(subset=["tmp"])
-    if run.empty or run["ftime"].max() < end:
+    run = run[run["ftime"] > start]
+    if run.empty or np.isnan(now_temp) or run["ftime"].max() < end:
         return np.nan
     grid = pd.date_range(start, end, freq="1h")
     x = lambda t: (t - end) / pd.Timedelta(hours=1)
-    return float(np.interp(x(grid), x(pd.DatetimeIndex(run["ftime"])), run["tmp"]).min())
+    return float(np.interp(x(grid), np.r_[x(start), x(pd.DatetimeIndex(run["ftime"]))], np.r_[now_temp, run["tmp"]]).min())
 
 
 def low_distribution(so_far: float, rest_mean: float, rest_sd: float, miss: dict[int, float]) -> dict[int, float]:
@@ -72,7 +74,8 @@ def low_distribution(so_far: float, rest_mean: float, rest_sd: float, miss: dict
 
 def station_days(station: str, offset: int) -> pd.DataFrame:
     """Per day and decision hour: lowest reading so far, forecast and actual rest-of-day low."""
-    obs = fetch_readings(station)
+    readings = fetch_readings(station)
+    valid = readings["valid"].to_numpy()
     runs = []
     for y in (2025, 2026):
         d = pd.read_csv(RAW / "mos" / f"NBS_{station}_{y}.csv", usecols=["runtime", "ftime", "tmp"])
@@ -81,14 +84,17 @@ def station_days(station: str, offset: int) -> pd.DataFrame:
     fc["runtime"], fc["ftime"] = pd.to_datetime(fc["runtime"]), pd.to_datetime(fc["ftime"])
     runs = {k: g.sort_values("ftime") for k, g in fc.groupby(fc["runtime"].dt.normalize())}
     rows = []
-    for date in pd.date_range("2025-01-02", obs["valid"].max().normalize() - pd.Timedelta(days=1)):
+    for date in pd.date_range("2025-01-02", readings["valid"].max().normalize() - pd.Timedelta(days=1)):
         midnight = date - pd.Timedelta(hours=offset)
         end = midnight + pd.Timedelta(hours=24)
+        i, j = np.searchsorted(valid, [midnight.to_datetime64(), end.to_datetime64()], "right")
+        obs = readings.iloc[i:j]
         for h in DAY_HOURS:
             now = midnight + pd.Timedelta(hours=h)
+            recent = obs[(obs["valid"] > now - pd.Timedelta(hours=2)) & (obs["valid"] <= now)]["temp"].dropna()
             rows.append({"station": station, "date": date, "hour": h, "so_far": day_minimum(obs, midnight, now),
                          "rest_actual": day_minimum(obs, now, end),
-                         "rest_fc": rest_of_day_forecast(runs[date], now, end) if date in runs else np.nan})
+                         "rest_fc": rest_of_day_forecast(runs[date], now, end, recent.iloc[-1] if len(recent) else np.nan) if date in runs else np.nan})
     return pd.DataFrame(rows).replace([np.inf, -np.inf], np.nan)
 
 
@@ -111,7 +117,8 @@ def calibrated_days(days: pd.DataFrame, official: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_days() -> pd.DataFrame:
-    df = pd.concat([station_days(*s) for s in LOWS.values()], ignore_index=True)
+    with ProcessPoolExecutor() as pool:
+        df = pd.concat(pool.map(station_days, *zip(*LOWS.values())), ignore_index=True)
     df.to_csv(PROCESSED / "sameday.csv", index=False, float_format="%.2f")
     return df
 
