@@ -1,0 +1,45 @@
+# Natgas and weather trading research
+
+Research and backtests only. Nothing here can place an order.
+
+## Results so far (sized for $10,000)
+
+Settings were chosen on the early period, frozen, then scored once on held-back data (gas: 2025-2026).
+To pass, a strategy needs a tuning t-statistic of 2, at most a 10% chance of being luck, and a held-back profit with t of at least 1.
+
+| Strategy | Tuning | Held back | Verdict |
+|---|---|---|---|
+| Regular: follow forecast changes when storage agrees | +$607, t 1.6, luck 24% | -$83 (32 trades) | drop |
+| Regular, redesign: short UNG for its roll cost | +$247, t 0.4, luck 7% | -$127 (41 trades) | drop |
+| High risk: UNG option spreads (modelled prices) | -$1,895, t -3.7 | -$513, stopped out (9 trades) | drop |
+| Steady: Kalshi daily highs | pending | pending | pending |
+
+## What the data shows
+- Gas prices react to forecast changes the same day (correlation 0.22) and almost not at all the next day (0.02).
+- Degree days predict the weekly storage change within 20 Bcf on average, against 32 Bcf for the five-year average.
+  Whether that beats analysts is untested: there is no free history of analyst estimates.
+- UNG volatility runs near 66% a year in January and 38% in August.
+- The calibrated forecast misses a city's next-day high by about 1.9F on average.
+
+![Forecast reaction](reports/forecast_reaction.png)
+![Volatility](reports/volatility_by_month.png)
+![Storage](reports/storage.png)
+
+## Running it
+```
+python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
+.venv/bin/python -m pytest
+.venv/bin/python -m ngwx.sources.kalshi 60     # resumable quote download, minutes
+.venv/bin/python -m ngwx.evaluate tune steady
+.venv/bin/python -m ngwx.evaluate holdout steady
+.venv/bin/python -m ngwx.report
+```
+Tables are in `data/processed/`; raw downloads are cached in `data/raw/` and not committed.
+
+## Known limits
+- Option premiums are Black-Scholes values, not quotes. Costs are assumptions: 8% of value each way plus commission.
+- Storage history includes later revisions by EIA.
+- Kalshi fills assume the last quoted price in the hour before 22:00 UTC the day before, up to 200 contracts. Depth is unknown.
+- UNG borrow cost is assumed at 4% a year.
+- Demand weights for the 12 forecast cities are estimates.
+- IBKR account, permissions and margins have not been checked: its connection was down.

@@ -1,0 +1,88 @@
+{
+  "regular": {
+    "params": {
+      "threshold": 0.5,
+      "hold": 10,
+      "direction": 1,
+      "storage_filter": true
+    },
+    "tuning": {
+      "trades": 75.0,
+      "pnl": 607.06,
+      "return": 0.1734,
+      "win": 0.587,
+      "max_dd": -182.95,
+      "sharpe": 0.79,
+      "t": 1.61
+    },
+    "luck": 0.238,
+    "holdout": {
+      "trades": 32,
+      "pnl": -83.02,
+      "return": -0.0237,
+      "win": 0.469,
+      "max_dd": -212.59,
+      "sharpe": -0.25,
+      "t": -0.35,
+      "pnl_without_stop": -83.02
+    },
+    "verdict": "drop"
+  },
+  "decay": {
+    "params": {
+      "hold": 10,
+      "storage_filter": true,
+      "skip_winter": false
+    },
+    "tuning": {
+      "trades": 149.0,
+      "pnl": 247.07,
+      "return": 0.0706,
+      "win": 0.544,
+      "max_dd": -413.63,
+      "sharpe": 0.12,
+      "t": 0.38
+    },
+    "luck": 0.066,
+    "holdout": {
+      "trades": 41,
+      "pnl": -127.38,
+      "return": -0.0364,
+      "win": 0.439,
+      "max_dd": -205.76,
+      "sharpe": -0.29,
+      "t": -0.41,
+      "pnl_without_stop": -127.38
+    },
+    "verdict": "drop"
+  },
+  "highrisk": {
+    "params": {
+      "signal": "stor_z",
+      "threshold": 0.75,
+      "hold": 10,
+      "direction": 1
+    },
+    "tuning": {
+      "trades": 55.0,
+      "pnl": -1894.8,
+      "return": -1.2632,
+      "win": 0.345,
+      "max_dd": -1910.66,
+      "sharpe": -1.6,
+      "t": -3.68
+    },
+    "luck": 1.0,
+    "holdout": {
+      "trades": 9,
+      "pnl": -512.71,
+      "return": -0.3418,
+      "win": 0.222,
+      "max_dd": -512.71,
+      "sharpe": -2.65,
+      "t": -2.76,
+      "pnl_without_stop": -941.72
+    },
+    "verdict": "drop"
+  }
+}
