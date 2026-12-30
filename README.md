@@ -16,7 +16,7 @@ To pass, a strategy needs a tuning t-statistic of 2, a luck probability of at mo
 | Steady: Kalshi daily highs, forecast against price | +$1,208, t 1.7, luck 3% | -$520, stopped out (35 trades) | drop |
 | Steady, idea 6: sell cheap "longshot" ranges | +$11, t 0.0 | not scored | drop |
 | Steady, idea 7: the first idea on daily lows, a newer market | +$255, t 0.5, luck 34% | not scored | drop |
-| Steady, idea 8: earn the gap on daily lows with resting orders | downloading past trades | | pending |
+| Steady, idea 8: earn the gap on daily lows with resting orders | +$34, t 0.6, luck 79% | not scored | drop |
 
 ## What the data shows
 - Gas prices react to forecast changes the same day (correlation 0.22) and almost not at all the next day (0.02).
@@ -28,6 +28,7 @@ To pass, a strategy needs a tuning t-statistic of 2, a luck probability of at mo
 
 - Kalshi's daily-high market has matured: its median spread fell from 6c (2024) to 1c (2026), and its prices now beat
   the public forecast. The forecast itself is as accurate as before.
+- Daily-low prices beat the forecast from the start of 2026. Resting orders there lost about 1c per contract on average.
 
 ![Kalshi](reports/kalshi_reliability.png)
 ![Forecast reaction](reports/forecast_reaction.png)

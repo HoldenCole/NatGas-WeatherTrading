@@ -87,3 +87,10 @@ def test_resting_orders_fill_only_from_worse_prices_in_time():
     assert maker_trades(m, tape, 0.03, 0.0, 8).set_index("side").loc["yes", "contracts"] == 27
     assert maker_trades(m, tape, 0.03, 0.01, 2).set_index("side").loc["yes", "contracts"] == 50
     assert maker_trades(m, tape, 0.12, 0.0, 2).empty
+
+
+def test_both_daily_low_ideas_hold_back_from_july():
+    from ngwx.evaluate import split
+    d = pd.DataFrame({"date": pd.to_datetime(["2026-06-30", "2026-07-01"])})
+    for name in ("lows", "maker"):
+        assert split(name, d, False)["date"].tolist() == [pd.Timestamp("2026-06-30")]

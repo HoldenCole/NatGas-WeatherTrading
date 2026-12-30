@@ -202,7 +202,7 @@ def steady_data(kind: str = "high") -> pd.DataFrame:
 
 
 def split(name: str, data: pd.DataFrame, held_back: bool) -> pd.DataFrame:
-    cut = LOWS_HOLDOUT if name == "lows" else KALSHI_HOLDOUT if name in KALSHI else GAS_HOLDOUT
+    cut = LOWS_HOLDOUT if name in ("lows", "maker") else KALSHI_HOLDOUT if name in KALSHI else GAS_HOLDOUT
     when = data["date"] if name in KALSHI else data.index
     return data[when >= cut] if held_back else data[when < cut]
 

@@ -98,5 +98,22 @@
       "t": 0.54
     },
     "luck": 0.337
+  },
+  "maker": {
+    "params": {
+      "min_gap": 0.08,
+      "improve": 0.01,
+      "hours": 2
+    },
+    "tuning": {
+      "trades": 51.0,
+      "pnl": 33.69,
+      "return": 0.0067,
+      "win": 0.471,
+      "max_dd": -58.2,
+      "sharpe": 0.77,
+      "t": 0.59
+    },
+    "luck": 0.793
   }
 }

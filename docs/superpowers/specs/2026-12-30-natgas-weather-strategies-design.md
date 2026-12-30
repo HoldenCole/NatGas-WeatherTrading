@@ -116,3 +116,10 @@ ours, and never for more than those trades' size. No reaction by other traders t
 Best version by t with at least 30 fills; tuning t of 2; luck at most 2.5% (four Kalshi ideas); held-back profit with t
 of at least 1. Luck test: flip the sign of each date's result at random, the same way for all versions, 1,000 times, and
 count how often the best version does as well.
+
+Idea 8 result: dropped on the tuning months. Best version with 30 fills: +$34 in 51 fills, t 0.59 (needed 2), luck 79%;
+3 of 12 versions made money, and orders left in for 8 hours lost up to $769 (t -2.6). The fill rule is strict, so it leans
+against the idea; as a cross-check, all resting orders behind the 235,511 contracts traded in the same markets and
+hours lost 1.0c per contract before July (t -0.6), so a kinder rule would not rescue it. Not scored from July 2026.
+Correction: the first run used the daily-highs cutoff (1 January) by mistake and saw only December 2025. The cutoff
+was corrected to the registered 1 July and the run repeated; the rules and versions did not change.
