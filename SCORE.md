@@ -1,6 +1,10 @@
-# Paper portfolio: $10,030.68
+# Paper trading: -$853.46 across all strategies
 
-Updated 31 December 2026 21:18 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
+**46 bets placed in the last hour, 358 in total.** Latest: Late favourites, NEAR, 21:25 UTC.
+
+Updated 31 December 2026 21:28 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
+
+Favourites, the main strategy, stands at $10,030.68. It only bets when a price reaches 95c five minutes in, so its line can stay flat for hours.
 
 ![Favourites paper balance](data/paper/balance.svg)
 
@@ -30,7 +34,7 @@ Each has its own $10,000 and $100 bets. With eleven running, some will look good
 | Losses that would break even | 0.4 |
 | Waiting for a result | 0 |
 | Filled in full | 67% |
-| Hours watched in the last 24 | 6.7 |
+| Hours watched in the last 24 | 6.9 |
 
 The same bets at bigger sizes, buying only what was really on offer:
 
