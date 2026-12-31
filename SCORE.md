@@ -1,17 +1,17 @@
-# Paper trading: -$813.93 across all strategies
+# Paper trading: -$751.16 across all strategies
 
-**50 bets placed in the last hour, 369 in total.** Latest: Followers, NATGAS, 21:37 UTC.
+**44 bets placed in the last hour, 369 in total.** Latest: Followers, NATGAS, 21:37 UTC.
 
-Updated 31 December 2026 21:39 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
+Updated 31 December 2026 21:48 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
 
 Favourites, the main strategy, stands at $10,030.68. It only bets when a price reaches 95c five minutes in, so its line can stay flat for hours.
 
 ## Profit and loss
 | | Profit or loss | Bets | Won | Lost |
 |---|---|---|---|---|
-| **Today**, Thu 31 Dec | ▼ -$1,066.19 | 225 | 179 | 46 |
-| **This week**, from Mon 28 Dec | ▼ -$813.93 | 279 | 220 | 59 |
-| **Total**, from Wed 30 Dec | ▼ -$813.93 | 279 | 220 | 59 |
+| **Today**, Thu 31 Dec | ▼ -$1,003.43 | 229 | 183 | 46 |
+| **This week**, from Mon 28 Dec | ▼ -$751.16 | 283 | 224 | 59 |
+| **Total**, from Wed 30 Dec | ▼ -$751.16 | 283 | 224 | 59 |
 
 Days run midnight to midnight, New York time. A bet counts on the day it closes.
 
@@ -26,25 +26,25 @@ Days run midnight to midnight, New York time. A bet counts on the day it closes.
 | Hourly: stocks | +$0.00 | +$8.72 | +$8.72 | +$8.72 |
 | Hourly: oil, gold, temperature | +$0.00 | +$8.35 | +$8.35 | +$8.35 |
 | Oil to crypto | +$875.69 | -$1,123.93 | -$248.24 | -$248.24 |
-| Followers | +$70.71 | +$223.48 | +$294.19 | +$294.19 |
+| Followers | +$70.71 | +$286.24 | +$356.95 | +$356.95 |
 | Carry-over | -$693.98 | +$0.00 | -$693.98 | -$693.98 |
 | Ties | -$25.07 | -$308.96 | -$334.03 | -$334.03 |
 | Opposite: oil to crypto | +$0.00 | +$0.00 | +$0.00 | +$0.00 |
 | Opposite: ties | +$0.00 | +$0.00 | +$0.00 | +$0.00 |
 | Opposite: carry-over | +$0.00 | +$0.00 | +$0.00 | +$0.00 |
 | Opposite: from 90c | +$0.00 | +$0.00 | +$0.00 | +$0.00 |
-| **All** | +$252.27 | -$1,066.19 | -$813.93 | -$813.93 |
+| **All** | +$252.27 | -$1,003.43 | -$751.16 | -$751.16 |
 
 ## Every day so far
 | Day | Profit or loss | Running total | Bets | Lost |
 |---|---|---|---|---|
-| Thu 31 Dec | ▼ -$1,066.19 | -$813.93 | 225 | 46 |
+| Thu 31 Dec | ▼ -$1,003.43 | -$751.16 | 229 | 46 |
 | Wed 30 Dec | ▲ +$252.27 | +$252.27 | 54 | 13 |
 
 ## Every week so far
 | | Profit or loss | Bets | Won | Lost |
 |---|---|---|---|---|
-| 28 Dec to 03 Jan | ▼ -$813.93 | 279 | 220 | 59 |
+| 28 Dec to 03 Jan | ▼ -$751.16 | 283 | 224 | 59 |
 
 ## Trend
 ![Profit across all strategies](data/paper/balance.svg)
@@ -64,7 +64,7 @@ Each has its own $10,000 and $100 bets. With 15 running, some will look good by 
 | Hourly: stocks | +$8.72 | 4 | 0 | 2 | too early |
 | Hourly: oil, gold, temperature | +$8.35 | 9 | 0 | 3 | too early |
 | Oil to crypto | -$248.24 | 70 | 31 | 8 | too early |
-| Followers | +$294.19 | 59 | 15 | 24 | too early |
+| Followers | +$356.95 | 63 | 15 | 25 | too early |
 | Carry-over | -$693.98 | 7 | 7 | 1 | too early |
 | Ties | -$334.03 | 6 | 5 | 4 | too early |
 | Opposite: oil to crypto | +$0.00 | 0 | 0 | 0 | too early |
@@ -79,7 +79,7 @@ Each has its own $10,000 and $100 bets. With 15 running, some will look good by 
 | Losses that would break even | 0.4 |
 | Waiting for a result | 0 |
 | Filled in full | 67% |
-| Hours watched in the last 24 | 7.0 |
+| Hours watched in the last 24 | 7.2 |
 
 The same bets at bigger sizes, buying only what was really on offer:
 
@@ -93,6 +93,10 @@ The same bets at bigger sizes, buying only what was really on offer:
 ## Last 20 bets, all strategies
 | Closed (UTC) | Strategy | Market | Side | Price | Bet | Result |
 |---|---|---|---|---|---|---|
+| 31 Dec 21:45 | Followers | NATGAS | no | 70.0c | $6 | +$2.56 |
+| 31 Dec 21:45 | Followers | COPPER | yes | 67.0c | $68 | +$31.76 |
+| 31 Dec 21:45 | Followers | HYPE | no | 90.8c | $84 | +$7.92 |
+| 31 Dec 21:45 | Followers | XRP | yes | 82.0c | $99 | +$20.52 |
 | 31 Dec 21:30 | Followers | GBPUSD | no | 75.0c | $100 | +$31.50 |
 | 31 Dec 21:30 | Followers | NATGAS | no | 54.0c | $4 | -$3.91 |
 | 31 Dec 21:30 | Late favourites | NEAR | yes | 98.6c | $4 | +$0.05 |
@@ -109,7 +113,3 @@ The same bets at bigger sizes, buying only what was really on offer:
 | 31 Dec 21:15 | Followers | HYPE | no | 70.0c | $59 | +$24.25 |
 | 31 Dec 21:15 | Followers | SOL | yes | 94.7c | $99 | +$5.20 |
 | 31 Dec 21:15 | Late favourites | COPPER | yes | 98.0c | $100 | +$1.90 |
-| 31 Dec 21:15 | Late favourites | GOLD | yes | 96.3c | $99 | +$3.55 |
-| 31 Dec 21:15 | Favourites from 90c | SOL | yes | 94.9c | $100 | +$5.00 |
-| 31 Dec 21:00 | Followers | HYPE | yes | 72.0c | $66 | +$24.19 |
-| 31 Dec 21:00 | Followers | XRP | yes | 41.0c | $100 | +$139.25 |
