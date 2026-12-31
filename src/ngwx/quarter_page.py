@@ -9,7 +9,8 @@ from .quarter_eval import summary
 NAMES = {"favourite": "Favourites", "favourite_90": "Favourites from 90c", "favourite_late": "Late favourites",
          "favourite_exits": "Favourites with exits", "hourly_crypto": "Hourly: crypto", "hourly_stocks": "Hourly: stocks",
          "hourly_other": "Hourly: oil, gold, temperature", "oil_to_crypto": "Oil to crypto", "leader": "Followers",
-         "carry_over": "Carry-over", "ties": "Ties"}
+         "carry_over": "Carry-over", "ties": "Ties", "opposite_oil_to_crypto": "Opposite: oil to crypto",
+         "opposite_ties": "Opposite: ties", "opposite_carry_over": "Opposite: carry-over", "opposite_favourite_90": "Opposite: from 90c"}
 BLUE, INK, MUTED, GRID = "#257de0", "#191919", "#666666", "#dddddd"
 
 
@@ -74,7 +75,7 @@ def strategy_charts(done: pd.DataFrame, now: pd.Timestamp) -> str:
         body += text(x, y + 12, name, 13, weight=700)
         body += text(x, y + 30, f"{money(c.iloc[-1], False)}, {len(t)} bets" if len(c) else "No settled bets yet", 13, MUTED)
         body += line(c, start, end, (x, y + 40, 226, 62))
-    return svg(800, 76 + 4 * 128, body)
+    return svg(800, 76 + -(-len(NAMES) // 3) * 128, body)
 
 
 def updown(x: float) -> str:
@@ -117,7 +118,7 @@ def verdict(t: pd.DataFrame) -> str:
     if len(t) < 200 or t["exit"].nunique() < 100:
         return "too early"
     s = summary(t)
-    return "working" if s["pnl"] > 0 and s["t"] >= 2.6 else "not proven" if s["pnl"] > 0 else "losing"
+    return "working" if s["pnl"] > 0 and s["t"] >= 2.7 else "not proven" if s["pnl"] > 0 else "losing"
 
 
 def render(led: pd.DataFrame, done: pd.DataFrame, now: pd.Timestamp, hours: float = 0.0) -> str:
@@ -132,7 +133,8 @@ def render(led: pd.DataFrame, done: pd.DataFrame, now: pd.Timestamp, hours: floa
            f"Favourites, the main strategy, stands at ${ACCOUNT + fav['pnl'].sum():,.2f}. It only bets when a price reaches 95c five minutes in, "
            "so its line can stay flat for hours.", "",
            *pnl_tables(done, now), "## Trend", "![Profit across all strategies](data/paper/balance.svg)", "", "![Profit of every strategy](data/paper/strategies.svg)", "",
-           "## Every strategy", "Each has its own $10,000 and $100 bets. With eleven running, some will look good by luck.", "",
+           "## Every strategy", f"Each has its own $10,000 and $100 bets. With {len(NAMES)} running, some will look good by luck. The opposites take the other side of the same bets, "
+           "so each pair together always loses the price gap and two fees.", "",
            "| Strategy | Profit | Bets | Lost | Windows | Verdict |", "|---|---|---|---|---|---|"]
     for rule, name in NAMES.items():
         t = done[done["rule"] == rule]

@@ -152,3 +152,13 @@ def test_daily_and_weekly_profit_use_new_york_days():
     assert "| **All** | +$7.00 | +$5.00 | +$12.00 | -$88.00 |" in page
     assert "| Mon 04 Jan | ▲ +$7.00 | -$93.00 | 2 | 0 |" in page and "| 28 Dec to 03 Jan | ▼ -$100.00 | 1 | 0 | 1 |" in page
     assert "| **Total**" in "\n".join(pnl_tables(done.iloc[:0], ny("2027-01-05 22:00")))
+
+
+def test_opposite_buys_the_other_side_at_its_own_price():
+    from ngwx.quarter import buy, opposite
+    df = pd.DataFrame({"close": pd.Timestamp("2027-01-04 12:00", tz="UTC"), "asset": "BTC", "ticker": ["a", "b"], "won": [1, 0], "bid5": [0.40, 0.55], "ask5": [0.42, 0.58]})
+    first = buy(df, pd.Series([True, False]), 5)
+    other = opposite(first, df, 5)
+    assert first["side"].tolist() == ["yes", "no"] and other["side"].tolist() == ["no", "yes"]
+    assert other["cost"].round(2).tolist() == [0.60, 0.58]
+    assert (first["pnl"] / first["contracts"] + other["pnl"] / other["contracts"] < 0).all()      # a pair always loses the gap and fees

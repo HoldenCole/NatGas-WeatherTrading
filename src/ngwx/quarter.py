@@ -176,5 +176,11 @@ def oil_to_crypto(df, threshold, delay=0):
     return buy(d, move[d.index] > 0, 1, delay)
 
 
+def opposite(t: pd.DataFrame, df: pd.DataFrame, minute: int) -> pd.DataFrame:
+    """The other side of the same contracts at the same minute, at that side's own asking price, held to settlement."""
+    d = df[df["ticker"].isin(t["ticker"])]
+    return buy(d, d["ticker"].map(t.set_index("ticker")["side"]) == "no", minute)
+
+
 if __name__ == "__main__":
     download(*sys.argv[2:4])

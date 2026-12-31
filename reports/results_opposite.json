@@ -1,0 +1,158 @@
+{
+  "opposite_oil_to_crypto": {
+    "all": {
+      "trades": 2925,
+      "slots": 325,
+      "pnl": -38623.05,
+      "cents_per_contract": -6.062,
+      "win": 0.461,
+      "t": -3.14,
+      "days_up": "6/28"
+    },
+    "tuning_days": {
+      "trades": 1809,
+      "slots": 201,
+      "pnl": -28211.71,
+      "cents_per_contract": -6.973,
+      "win": 0.439,
+      "t": -2.84,
+      "days_up": "5/17"
+    },
+    "later_days": {
+      "trades": 1116,
+      "slots": 124,
+      "pnl": -10411.34,
+      "cents_per_contract": -4.478,
+      "win": 0.496,
+      "t": -1.43,
+      "days_up": "1/11"
+    },
+    "original_all": {
+      "trades": 2925,
+      "slots": 325,
+      "pnl": 14774.84,
+      "cents_per_contract": 2.314,
+      "win": 0.539,
+      "t": 1.11,
+      "days_up": "18/28"
+    },
+    "passes": false
+  },
+  "opposite_ties": {
+    "all": {
+      "trades": 1831,
+      "slots": 1208,
+      "pnl": -18298.25,
+      "cents_per_contract": -4.999,
+      "win": 0.475,
+      "t": -3.66,
+      "days_up": "12/35"
+    },
+    "tuning_days": {
+      "trades": 1185,
+      "slots": 783,
+      "pnl": -13204.07,
+      "cents_per_contract": -5.584,
+      "win": 0.469,
+      "t": -3.28,
+      "days_up": "7/22"
+    },
+    "later_days": {
+      "trades": 646,
+      "slots": 425,
+      "pnl": -5094.18,
+      "cents_per_contract": -3.932,
+      "win": 0.486,
+      "t": -1.72,
+      "days_up": "5/13"
+    },
+    "original_all": {
+      "trades": 1831,
+      "slots": 1208,
+      "pnl": -1999.71,
+      "cents_per_contract": -0.552,
+      "win": 0.525,
+      "t": -0.41,
+      "days_up": "19/35"
+    },
+    "passes": false
+  },
+  "opposite_carry_over": {
+    "all": {
+      "trades": 6583,
+      "slots": 1866,
+      "pnl": -80197.58,
+      "cents_per_contract": -5.559,
+      "win": 0.461,
+      "t": -5.51,
+      "days_up": "6/35"
+    },
+    "tuning_days": {
+      "trades": 4132,
+      "slots": 1179,
+      "pnl": -48636.75,
+      "cents_per_contract": -5.409,
+      "win": 0.466,
+      "t": -4.2,
+      "days_up": "5/23"
+    },
+    "later_days": {
+      "trades": 2451,
+      "slots": 687,
+      "pnl": -31560.83,
+      "cents_per_contract": -5.807,
+      "win": 0.455,
+      "t": -3.56,
+      "days_up": "1/13"
+    },
+    "original_all": {
+      "trades": 6583,
+      "slots": 1866,
+      "pnl": 7555.16,
+      "cents_per_contract": 0.539,
+      "win": 0.539,
+      "t": 0.53,
+      "days_up": "21/35"
+    },
+    "passes": false
+  },
+  "opposite_favourite_90": {
+    "all": {
+      "trades": 4672,
+      "slots": 1607,
+      "pnl": -103880.75,
+      "cents_per_contract": -2.231,
+      "win": 0.051,
+      "t": -4.92,
+      "days_up": "9/36"
+    },
+    "tuning_days": {
+      "trades": 3051,
+      "slots": 1025,
+      "pnl": -78360.72,
+      "cents_per_contract": -2.579,
+      "win": 0.049,
+      "t": -4.92,
+      "days_up": "4/22"
+    },
+    "later_days": {
+      "trades": 1621,
+      "slots": 582,
+      "pnl": -25520.03,
+      "cents_per_contract": -1.577,
+      "win": 0.056,
+      "t": -1.85,
+      "days_up": "5/14"
+    },
+    "original_all": {
+      "trades": 4672,
+      "slots": 1607,
+      "pnl": 3455.93,
+      "cents_per_contract": 0.697,
+      "win": 0.949,
+      "t": 1.53,
+      "days_up": "25/36"
+    },
+    "passes": false
+  }
+}

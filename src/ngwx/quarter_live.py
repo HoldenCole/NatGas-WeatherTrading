@@ -17,7 +17,7 @@ import pandas as pd
 
 from .config import ROOT
 from .quarter import API, SERIES, STAKE
-from .quarter import fee, with_exit
+from .quarter import fee, opposite, with_exit
 from .quarter_eval import REPORTS, RULES, daily_limit, summary
 
 LIVE = ROOT / "data" / "live"            # working files, git-ignored
@@ -105,7 +105,10 @@ def decide(snap: pd.DataFrame, minute: int, frozen: dict) -> pd.DataFrame:
         p = {k: v for k, v in f["params"].items() if k != "exits"}
         if "series" in f or p.get("minute", 1) != minute:
             continue
-        t = RULES[f.get("rule", name)](d, **p).drop(columns=["pnl"]).merge(snap[["ticker", "seen", "bid_size", "ask_size"]], on="ticker")
+        t = RULES[f.get("rule", name)](d, **p)
+        if f.get("opposite"):
+            t = opposite(t, d, minute)
+        t = t.drop(columns=["pnl"]).merge(snap[["ticker", "seen", "bid_size", "ask_size"]], on="ticker")
         offered = t["ask_size"].where(t["side"] == "yes", t["bid_size"])
         out.append(t.assign(rule=name, minute=minute, wanted=t["contracts"], offered=offered // 1, contracts=t["contracts"].clip(upper=offered // 1)))
     return pd.concat(out).drop(columns=["bid_size", "ask_size"]) if out else pd.DataFrame()

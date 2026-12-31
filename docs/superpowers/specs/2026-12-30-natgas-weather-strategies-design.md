@@ -246,3 +246,6 @@ score of at least 2.24 overall (5% shared across four).
 
 **Live:** all four are paper traded whatever the past data says, each with its own $10,000. That makes fifteen strategies, so
 the score needed to count as working rises from 2.6 to 2.7 for all of them.
+
+**Result, 31 December:** all four opposites fail on past data, losing in both parts with scores from -3.1 to -5.5
+(`reports/results_opposite.json`). They are paper traded live from 31 December as registered.

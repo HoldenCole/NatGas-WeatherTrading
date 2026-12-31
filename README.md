@@ -72,9 +72,19 @@ A scheduled task runs `python -m ngwx.quarter_forward collect` at about 17:37 UT
 
 ## Live paper trading (no real orders)
 **[SCORE.md](SCORE.md) is the live page**: profit and loss by day, week and strategy, trend charts, and the latest bets. It redraws every
-15 minutes while the paper trader runs. Eleven strategies run at once, each with its own $10,000 on paper: the five frozen
-15-minute rules (`reports/frozen_quarter.json`) and six added on 31 December 2026 (`reports/live_strategies.json`), three of
+15 minutes while the paper trader runs. Fifteen strategies run at once, each with its own $10,000 on paper: the five frozen
+15-minute rules (`reports/frozen_quarter.json`) and ten added on 31 December 2026 (`reports/live_strategies.json`), three of
 them on hourly contracts for crypto, stock indexes, and oil, gold and temperature. 
+
+**The opposite of the losing strategies** (`python -m ngwx.quarter_opposite`, `reports/results_opposite.json`), 26 November to
+30 December, $100 bets. All four fail: a bet pays the price gap and a fee on either side, so losing slowly does not make the other side win.
+
+| Strategy | Original | Opposite | Score of the opposite |
+|---|---|---|---|
+| Oil to crypto | +$14,775 | -$38,623 | -3.1 |
+| Ties | -$2,000 | -$18,298 | -3.7 |
+| Carry-over | +$7,555 | -$80,198 | -5.5 |
+| Favourites from 90c | +$3,456 | -$103,881 | -4.9 |
 
 To run it on a Mac or Linux computer that stays on (no Kalshi login needed; pushing the page needs a GitHub login):
 
