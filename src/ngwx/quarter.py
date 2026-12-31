@@ -20,6 +20,7 @@ LEADER = {**{c: "BTC" for c in SERIES[1:9]}, **{m: "GOLD" for m in SERIES[10:14]
           "GBPUSD": "EURUSD"}
 CENT_ROUNDED = ("WTI", "BRENT", "SILVER")
 STAKE = 50.0
+PACE = 0.35
 DIR = RAW / "quarter"
 COLS = ["entry", "exit", "asset", "ticker", "side", "contracts", "cost", "pnl"]
 
@@ -28,49 +29,66 @@ def epoch(day) -> int:
     return int(pd.Timestamp(day, tz="UTC").timestamp())
 
 
-def fetch_day(asset: str, day: str) -> pd.DataFrame:
-    """One row per contract closing that UTC day: strike, settlement, result, and bid/ask at the end of each minute."""
-    start, pace = epoch(day), 0.35
-    body = json.loads(get(f"{API}/markets", DIR / f"{asset}_{day}_m.json", pace, {
-        "series_ticker": f"KX{asset}15M", "status": "settled", "min_close_ts": start + 1, "max_close_ts": start + 86400,
-        "limit": 1000}))
-    rows = {}
+def fetch_contracts(asset: str, first: str, last: str) -> pd.DataFrame:
+    """Contracts closing after `first` 00:00 and up to the end of `last`, UTC, with strike, settlement and result."""
+    rows, cursor, page = [], "", 0
+    while True:
+        body = json.loads(get(f"{API}/markets", DIR / f"{asset}_{first}_{last}_{page}.json", PACE, {
+            "series_ticker": f"KX{asset}15M", "status": "settled", "min_close_ts": epoch(first) + 1,
+            "max_close_ts": epoch(last) + 86400, "limit": 1000, "cursor": cursor}))
+        rows += [{"asset": asset, "ticker": m["ticker"], "close": pd.Timestamp(m["close_time"]), "strike": m.get("floor_strike"),
+                  "settle": pd.to_numeric(m.get("expiration_value"), errors="coerce"), "result": m["result"],
+                  "volume": float(m.get("volume_fp") or 0)} for m in body["markets"]]
+        cursor, page = body.get("cursor"), page + 1
+        if not cursor or not body["markets"]:
+            return pd.DataFrame(rows)
+
+
+def fetch_quotes(tickers: dict[str, pd.Timestamp], block: pd.Timestamp) -> list[dict]:
+    """Bid and ask at the end of minutes 1-14 for every contract closing in the 75 minutes after `block`.
+    One request covers five closing times in all series, which stays inside Kalshi's 10,000-row limit."""
+    start = int(block.timestamp())
+    body = json.loads(get(f"{API}/markets/candlesticks", DIR / f"candles_{start}.json", PACE, {
+        "market_tickers": ",".join(tickers), "start_ts": start, "end_ts": start + 75 * 60, "period_interval": 1}))
+    rows = []
     for m in body["markets"]:
-        close = pd.Timestamp(m["close_time"])
-        rows[m["ticker"]] = {"asset": asset, "ticker": m["ticker"], "close": close, "strike": m.get("floor_strike"),
-                             "settle": pd.to_numeric(m.get("expiration_value"), errors="coerce"), "result": m["result"],
-                             "volume": float(m.get("volume_fp") or 0)}
-    if not rows:
-        return pd.DataFrame()
-    c = json.loads(get(f"{API}/markets/candlesticks", DIR / f"{asset}_{day}_c.json", pace, {
-        "market_tickers": ",".join(rows), "start_ts": start - 900, "end_ts": start + 86400, "period_interval": 1}))
-    for m in c["markets"]:
-        r = rows[m["market_ticker"]]
+        r = {"ticker": m["market_ticker"]}
         for k in m["candlesticks"]:
-            minute = 15 - round((r["close"].timestamp() - k["end_period_ts"]) / 60)
+            minute = 15 - round((tickers[r["ticker"]].timestamp() - k["end_period_ts"]) / 60)
             if 1 <= minute <= 14:
                 r[f"bid{minute}"] = float(k["yes_bid"].get("close_dollars") or "nan")
                 r[f"ask{minute}"] = float(k["yes_ask"].get("close_dollars") or "nan")
-    return pd.DataFrame(rows.values())
+        rows.append(r)
+    return rows
 
 
-def download(first: str, last: str) -> None:
-    for asset in SERIES:
-        for day in pd.date_range(first, last).strftime("%Y-%m-%d"):
-            fetch_day(asset, day)
-        print(asset, time.strftime("%H:%M:%S"), flush=True)
+def download(first: str, last: str) -> pd.DataFrame:
+    df = pd.concat([fetch_contracts(a, first, last) for a in SERIES], ignore_index=True)
+    print(len(df), "contracts", time.strftime("%H:%M:%S"), flush=True)
+    origin = pd.Timestamp(first, tz="UTC")
+    block = origin + ((df["close"] - origin - pd.Timedelta(minutes=15)) // pd.Timedelta(minutes=75)) * pd.Timedelta(minutes=75)
+    rows = []
+    for n, (b, g) in enumerate(df.groupby(block)):
+        rows += fetch_quotes(dict(zip(g["ticker"], g["close"])), b)
+        if n % 50 == 0:
+            print(n, b, time.strftime("%H:%M:%S"), flush=True)
+    df = df.merge(pd.DataFrame(rows), on="ticker", how="left")
+    df.to_pickle(DIR / f"table_{first}_{last}.pkl")
     print("done", flush=True)
+    return df
 
 
 def load_quarters(first: str, last: str) -> pd.DataFrame:
-    """Every contract closing after `first` 00:00 and up to the end of `last`, UTC. `move` is in usual moves."""
-    df = pd.concat([fetch_day(a, d) for a in SERIES for d in pd.date_range(first, last).strftime("%Y-%m-%d")])
+    """The downloaded table with `won` and `prev_move`, the last contract's move in usual moves."""
+    return prepare(pd.read_pickle(DIR / f"table_{first}_{last}.pkl"))
+
+
+def prepare(df: pd.DataFrame) -> pd.DataFrame:
     df = df[df["result"].isin(["yes", "no"])].sort_values(["asset", "close"]).reset_index(drop=True)
     df["won"] = (df["result"] == "yes").astype(int)
     df["change"] = np.log(df["settle"].astype(float) / df["strike"].astype(float))
-    g = df.groupby("asset")
-    usual = g["change"].transform(lambda s: s.abs().rolling(96, min_periods=48).mean())
-    adjacent = g["close"].diff() == pd.Timedelta(minutes=15)
+    usual = df.groupby("asset")["change"].transform(lambda s: s.abs().rolling(96, min_periods=48).mean())
+    adjacent = df.groupby("asset")["close"].diff() == pd.Timedelta(minutes=15)
     df["prev_move"] = (df["change"] / usual.replace(0, np.nan)).groupby(df["asset"]).shift(1).where(adjacent)
     return df
 

@@ -31,3 +31,36 @@ def test_ideas_pick_the_right_contracts_and_sides():
 
 def test_empty_book_is_never_traded():
     assert buy(table(bid5=0.0, ask5=1.0), pd.Series([True, True, True]), 5).empty
+
+
+def test_previous_move_never_uses_the_contract_itself():
+    from ngwx.quarter import prepare
+    close = pd.date_range("2026-12-01", periods=60, freq="15min", tz="UTC").delete(55)
+    d = pd.DataFrame({"asset": "BTC", "ticker": range(59), "close": close, "strike": 100.0, "settle": 101.0, "result": "yes"})
+    a = prepare(d)["prev_move"]
+    b = prepare(d.assign(settle=[101.0] * 58 + [150.0]))["prev_move"]
+    assert np.isclose(a.iloc[50], 1) and np.isnan(a.iloc[55]) and np.isclose(a.iloc[58], b.iloc[58])
+
+
+def test_luck_is_high_for_noise_and_low_for_a_steady_edge():
+    from ngwx.quarter_eval import luck, summary
+    rng = np.random.default_rng(0)
+    when = pd.date_range("2026-12-01", periods=800, freq="15min", tz="UTC")
+    make = lambda x: pd.DataFrame({"exit": when, "pnl": x, "contracts": 1.0})
+    noise = [make(rng.normal(0, 1, 800)) for _ in range(6)]
+    top = max(summary(t)["t"] for t in noise)
+    assert luck(noise, top) > 0.05
+    edge = make(rng.normal(0.25, 1, 800))
+    assert luck(noise + [edge], summary(edge)["t"]) < 0.01
+
+
+def test_paper_orders_match_the_backtest_and_respect_what_is_on_offer():
+    from ngwx.quarter_live import decide, ticker_for
+    assert ticker_for("NATGAS", pd.Timestamp("2026-12-31 00:15", tz="UTC")) == "KXNATGAS15M-26DEC301915-15"
+    d = table()
+    snap = d[["asset", "ticker", "close", "won", "prev_move"]].assign(bid=d["bid5"], ask=d["ask5"], bid_size=500.0, ask_size=7.0, seen=pd.Timestamp.now("UTC"))
+    rule = {"favourite": {"params": {"minute": 5, "level": 0.9, "side": "favourite"}}}
+    t = decide(snap, 5, rule)
+    b = favourite(d, 5, 0.9, "favourite")
+    assert t["wanted"].tolist() == b["contracts"].tolist() and t["contracts"].tolist() == [7] and "pnl" not in t
+    assert decide(snap, 6, rule).empty
