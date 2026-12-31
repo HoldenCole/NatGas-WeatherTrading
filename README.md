@@ -74,12 +74,16 @@ A scheduled task runs `python -m ngwx.quarter_forward collect` at about 17:37 UT
 **[SCORE.md](SCORE.md) is the live page**: balance chart, a chart for each strategy, and the latest bets. It redraws every
 15 minutes while the paper trader runs. Eleven strategies run at once, each with its own $10,000 on paper: the five frozen
 15-minute rules (`reports/frozen_quarter.json`) and six added on 31 December 2026 (`reports/live_strategies.json`), three of
-them on hourly contracts for crypto, stock indexes, and oil, gold and temperature. To run it on a
-computer that stays on (Mac or Linux with Python 3.11+, curl and git; no Kalshi login needed):
+them on hourly contracts for crypto, stock indexes, and oil, gold and temperature. 
 
-    python3 -m venv .venv && .venv/bin/pip install -e .
-    .venv/bin/python -m ngwx.quarter_live run 0      # until stopped with Ctrl+C; run it in one place only
-    .venv/bin/python -m ngwx.quarter_live score      # running total, any time
+To run it on a Mac or Linux computer that stays on (no Kalshi login needed; pushing the page needs a GitHub login):
+
+    git clone https://github.com/HoldenCole/NatGas-WeatherTrading.git
+    cd NatGas-WeatherTrading && ./run-paper.sh
+
+The script installs what it needs, takes over from the cloud copy (`data/paper/host.txt` says which machine is running it),
+keeps the computer from going to sleep on its own, and restarts the paper trader if it stops. Ctrl+C stops it. Closing a
+laptop's lid still pauses it.
 
 The daily weather recording (`python -m ngwx.record`, `data/recorded/`) ran once, on 30 December 2026, and was replaced.
 

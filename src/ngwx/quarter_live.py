@@ -7,6 +7,7 @@
 Fills are limited to the contracts actually on offer at the asking price when the decision is made.
 """
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -22,6 +23,7 @@ from .quarter_eval import REPORTS, RULES, daily_limit, summary
 LIVE = ROOT / "data" / "live"            # working files, git-ignored
 PAPER = ROOT / "data" / "paper"          # what is committed
 SCORE = ROOT / "SCORE.md"
+HOST = PAPER / "host.txt"                # which machine runs this: cloud, moving, or own computer
 ACCOUNT = 10_000
 SIDE_COLS = ["yes_bid_dollars", "yes_ask_dollars", "yes_bid_size_fp", "yes_ask_size_fp"]
 
@@ -238,8 +240,8 @@ def score() -> pd.DataFrame:
 
 def hours_watched(now: pd.Timestamp) -> float:
     """Hours of the last 24 in which prices were read, at 14 readings to each 15 minutes."""
-    files = [LIVE / f"quotes_{d:%Y-%m-%d}.csv" for d in (now - pd.Timedelta(days=1), now)]
-    seen = [pd.read_csv(f, usecols=["close", "minute", "seen"], parse_dates=["seen"]) for f in files if f.exists()]
+    files = [f for d in (now - pd.Timedelta(days=1), now) for f in LIVE.glob(f"quotes_{d:%Y-%m-%d}*.csv")]
+    seen = [pd.read_csv(f, usecols=["close", "minute", "seen"], parse_dates=["seen"]) for f in files]
     if not seen:
         return 0.0
     q = pd.concat(seen)
@@ -256,20 +258,49 @@ def publish() -> None:
     SCORE.write_text(render(led, done, now, hours_watched(now)))
     (PAPER / "balance.svg").write_text(balance_chart(done, now))
     (PAPER / "strategies.svg").write_text(strategy_charts(done, now))
-    if now.minute < 15 or not (PAPER / "ledger.csv").exists():        # hourly is enough for the full record
-        for f in ("ledger.csv", "settled.csv"):
-            shutil.copy(LIVE / f, PAPER)
+    shutil.copy(LIVE / "ledger.csv", PAPER)
+    if now.minute < 15:                                               # rebuilt from the ledger, so hourly is enough
+        shutil.copy(LIVE / "settled.csv", PAPER)
     for f in LIVE.glob("quotes_*.csv"):
         if f.stem[7:] < f"{now:%Y-%m-%d}" and not (PAPER / f"{f.name}.gz").exists():
             pd.read_csv(f).to_csv(PAPER / f"{f.name}.gz", index=False)
-    git = lambda *a: subprocess.run(["git", "-C", str(ROOT), *a], capture_output=True, text=True)
+    save(f"Paper score {now:%Y-%m-%d %H:%M} UTC")
+
+
+def git(*args: str) -> subprocess.CompletedProcess:
+    env = os.environ | {"GIT_TERMINAL_PROMPT": "0"}                   # fail rather than wait for a password
+    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, env=env)
+
+
+def save(message: str) -> bool:
+    """Commit and push the score and the record, on top of whatever else has been pushed."""
     git("add", "SCORE.md", "data/paper")
-    credit = git("log", "-1", "--grep=^Co-Authored-By:", "--format=%(trailers)").stdout.strip()      # same credit lines as before
-    message = f"Paper score {now:%Y-%m-%d %H:%M} UTC\n\n{credit}"
-    git("commit", "-m", message, "--", "SCORE.md", "data/paper")
-    push = git("push", "origin", "HEAD")
-    print("published" if push.returncode == 0 else f"push failed: {push.stderr[-200:]}", flush=True)
+    if not HOST.exists() or HOST.read_text().strip() != "own computer":
+        credit = git("log", "-1", "--grep=^Co-Authored-By:", "--format=%(trailers)").stdout.strip()      # same credit lines as before
+        message += f"\n\n{credit}"
+    steps = [("commit", "-m", message, "--", "SCORE.md", "data/paper"), ("pull", "--rebase", "--autostash"), ("push", "origin", "HEAD")]
+    for step in steps:
+        done = git(*step)
+        if done.returncode and step[0] != "commit" or "tell me who you are" in done.stderr:
+            if step[0] == "pull":
+                git("rebase", "--abort")
+            print(f"{step[0]} failed: {done.stderr[-300:]}", flush=True)
+            return False
+    print("published", flush=True)
+    return True
+
+
+def handover() -> None:
+    """Run here once the paper trader has stopped: leave everything the next machine needs."""
+    git("pull", "--rebase", "--autostash")
+    for f in LIVE.glob("quotes_*.csv"):
+        target = PAPER / f"{f.name}.gz"
+        if not target.exists():
+            pd.read_csv(f).to_csv(target.with_name(f"{f.stem}_cloud.csv.gz"), index=False)      # today, so far
+    shutil.copy(LIVE / "ledger.csv", PAPER)
+    HOST.write_text("own computer\n")
+    save("Hand the paper trader over")
 
 
 if __name__ == "__main__":
-    run(float(sys.argv[2])) if sys.argv[1] == "run" else {"score": score, "publish": publish}[sys.argv[1]]()
+    run(float(sys.argv[2])) if sys.argv[1] == "run" else {"score": score, "publish": publish, "handover": handover}[sys.argv[1]]()
