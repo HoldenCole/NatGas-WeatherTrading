@@ -117,10 +117,24 @@ def test_bigger_sizes_are_limited_by_what_was_on_offer():
     assert t["fully_filled"].tolist() == [1, 1, 0, 0] and t.loc[1000, "average_filled"] == 288
 
 
-def test_score_page_shows_balance_and_losses():
-    from ngwx.quarter_live import render
+def test_score_page_and_charts():
+    from xml.dom.minidom import parseString
+    from ngwx.quarter_page import balance_chart, render, strategy_charts
     now = pd.Timestamp("2027-01-02 12:00", tz="UTC")
-    led = pd.DataFrame({"rule": "favourite", "exit": [now - pd.Timedelta(days=1), now], "asset": "BTC", "side": "yes", "cost": 0.97,
-                        "contracts": 100.0, "wanted": 103.0, "offered": 100.0, "result": ["no", "yes"], "pnl": [-97.21, 2.79]})
+    led = pd.DataFrame({"rule": "favourite", "entry": [now - pd.Timedelta(days=1, minutes=10), now - pd.Timedelta(minutes=10)],
+                        "exit": [now - pd.Timedelta(days=1), now], "asset": "S&P 500", "side": "yes", "cost": 0.97, "contracts": 100.0,
+                        "wanted": 103.0, "offered": 100.0, "result": ["no", "yes"], "pnl": [-97.21, 2.79]})
     page = render(led, led, now)
-    assert "$9,905.58" in page and "| Bets lost | 1 |" in page and "| Today (UTC) | +$2.79 |" in page and "2 of 200" in page
+    assert "$9,905.58" in page and "| Bets lost | 1 of 2 |" in page and "| Favourites | -$94.42 | +$2.79 | 2 | 1 | 2 | too early |" in page
+    for chart in (balance_chart(led, now), strategy_charts(led, now), strategy_charts(led.iloc[:0], now)):
+        parseString(chart)
+
+
+def test_hourly_pick_takes_the_favourite_nearest_95_cents():
+    from ngwx.quarter_live import hourly_pick
+    close = pd.Timestamp("2027-01-02 12:00", tz="UTC")
+    m = lambda t, b, a, c=close: {"ticker": t, "close_time": c.isoformat(), "yes_bid_dollars": b, "yes_ask_dollars": a, "yes_bid_size_fp": 40, "yes_ask_size_fp": 900}
+    markets = [m("deep", .98, .99), m("near", .03, .04), m("coin", .50, .52), m("empty", 0, .04), m("later", .95, .96, close + pd.Timedelta(hours=1))]
+    o = hourly_pick("BTC", markets, close, close)
+    assert (o["ticker"], o["side"], o["cost"], o["contracts"], o["wanted"]) == ("near", "no", 0.97, 40, 103)
+    assert hourly_pick("BTC", markets[2:], close, close) is None

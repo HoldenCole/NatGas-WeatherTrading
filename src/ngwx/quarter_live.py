@@ -2,7 +2,7 @@
 
     python -m ngwx.quarter_live run <minutes>     # 0 runs until stopped; writes each decision down before its outcome is known
     python -m ngwx.quarter_live score             # settles the ledger against Kalshi's published results
-    python -m ngwx.quarter_live publish           # writes SCORE.md, commits and pushes it; `run 0` does this hourly
+    python -m ngwx.quarter_live publish           # writes SCORE.md, commits and pushes it; `run 0` does this every 15 minutes
 
 Fills are limited to the contracts actually on offer at the asking price when the decision is made.
 """
@@ -15,7 +15,7 @@ import time
 import pandas as pd
 
 from .config import ROOT
-from .quarter import API, SERIES
+from .quarter import API, SERIES, STAKE
 from .quarter import fee, with_exit
 from .quarter_eval import REPORTS, RULES, daily_limit, summary
 
@@ -57,15 +57,53 @@ def snapshot(close: pd.Timestamp) -> pd.DataFrame | None:
     return pd.DataFrame(rows)
 
 
+def strategies() -> dict:
+    """The five frozen rules plus the ones added for live paper trading."""
+    return json.loads((REPORTS / "frozen_quarter.json").read_text()) | json.loads((REPORTS / "live_strategies.json").read_text())
+
+
+HOURLY_MINUTE = 20      # a third of the way through the hour
+
+
+def hourly_pick(asset: str, markets: list[dict], close: pd.Timestamp, seen: pd.Timestamp) -> dict | None:
+    """The contract closing at `close` whose favourite is at 95c or more and nearest to it, as a $100 paper order."""
+    best = None
+    for m in markets:
+        bid, ask, bid_n, ask_n = (float(m.get(c) or 0) for c in SIDE_COLS)
+        mid = (bid + ask) / 2
+        if pd.Timestamp(m["close_time"]) != close or not 0 < bid < ask < 1 or max(mid, 1 - mid) < 0.95:
+            continue
+        if best is None or max(mid, 1 - mid) < best[0]:
+            yes = mid > 0.5
+            best = (max(mid, 1 - mid), m["ticker"], "yes" if yes else "no", ask if yes else 1 - bid, (ask_n if yes else bid_n) // 1)
+    if best is None:
+        return None
+    _, ticker, side, cost, offered = best
+    wanted = STAKE / cost // 1
+    return {"entry": close - pd.Timedelta(minutes=60 - HOURLY_MINUTE), "exit": close, "asset": asset, "ticker": ticker, "side": side,
+            "contracts": min(wanted, offered), "cost": cost, "seen": seen, "minute": HOURLY_MINUTE, "wanted": wanted, "offered": offered}
+
+
+def hourly_orders(now: pd.Timestamp, frozen: dict) -> pd.DataFrame:
+    close, rows = now.floor("h") + pd.Timedelta(hours=1), []
+    for name, f in frozen.items():
+        for asset, series in f.get("series", {}).items():
+            body = fetch(f"markets?series_ticker={series}&status=open&limit=1000&max_close_ts={int(close.timestamp())}", 4)
+            order = hourly_pick(asset, (body or {}).get("markets", []), close, pd.Timestamp.now("UTC"))
+            if order:
+                rows.append({**order, "rule": name})
+    return pd.DataFrame(rows)
+
+
 def decide(snap: pd.DataFrame, minute: int, frozen: dict) -> pd.DataFrame:
     """Paper orders of every rule that acts at this minute. `pnl` is unknown now and dropped."""
     d = snap.rename(columns={"bid": f"bid{minute}", "ask": f"ask{minute}"})
     out = []
     for name, f in frozen.items():
         p = {k: v for k, v in f["params"].items() if k != "exits"}
-        if p.get("minute", 1) != minute:
+        if "series" in f or p.get("minute", 1) != minute:
             continue
-        t = RULES[name](d, **p).drop(columns=["pnl"]).merge(snap[["ticker", "seen", "bid_size", "ask_size"]], on="ticker")
+        t = RULES[f.get("rule", name)](d, **p).drop(columns=["pnl"]).merge(snap[["ticker", "seen", "bid_size", "ask_size"]], on="ticker")
         offered = t["ask_size"].where(t["side"] == "yes", t["bid_size"])
         out.append(t.assign(rule=name, minute=minute, wanted=t["contracts"], offered=offered // 1, contracts=t["contracts"].clip(upper=offered // 1)))
     return pd.concat(out).drop(columns=["bid_size", "ask_size"]) if out else pd.DataFrame()
@@ -80,6 +118,9 @@ def previous_moves(done: pd.DataFrame | None, usual: dict, snap: pd.DataFrame) -
     return move / snap["asset"].map(usual)
 
 
+LEDGER = ["entry", "exit", "asset", "ticker", "side", "contracts", "cost", "seen", "rule", "minute", "wanted", "offered"]
+
+
 def append(df: pd.DataFrame, name: str) -> None:
     LIVE.mkdir(parents=True, exist_ok=True)
     path = LIVE / name
@@ -91,11 +132,13 @@ def restore() -> None:
     LIVE.mkdir(parents=True, exist_ok=True)
     if not (LIVE / "ledger.csv").exists() and (PAPER / "ledger.csv").exists():
         shutil.copy(PAPER / "ledger.csv", LIVE)
+        for f in PAPER.glob("quotes_*.csv.gz"):                       # exits are worked out from the minute quotes
+            pd.read_csv(f).to_csv(LIVE / f.name[:-3], index=False)
 
 
 def run(minutes: float) -> None:
     restore()
-    frozen = json.loads((REPORTS / "frozen_quarter.json").read_text())
+    frozen = strategies()
     usual = json.loads((REPORTS / "usual_moves.json").read_text())
     stop, last = time.time() + minutes * 60 if minutes else float("inf"), None
     current = None
@@ -105,9 +148,9 @@ def run(minutes: float) -> None:
         minute = now.minute % 15
         if minute == 0:
             last, current = current, None
-            if now.minute == 0 and not minutes:
-                subprocess.Popen([sys.executable, "-m", "ngwx.quarter_live", "publish"])      # never delays trading
             continue
+        if minute == 3 and not minutes:                               # the last window's results are out by now
+            subprocess.Popen([sys.executable, "-m", "ngwx.quarter_live", "publish"])          # never delays trading
         close = now.floor("15min") + pd.Timedelta(minutes=15)
         snap = snapshot(close)
         if snap is None:
@@ -120,7 +163,12 @@ def run(minutes: float) -> None:
         append(snap.drop(columns=["won"]).assign(minute=minute), f"quotes_{now:%Y-%m-%d}.csv")
         orders = decide(snap, minute, frozen)
         if len(orders):
-            append(orders, "ledger.csv")
+            append(orders[LEDGER], "ledger.csv")
+        if now.minute == HOURLY_MINUTE:
+            hourly = hourly_orders(now, frozen)
+            if len(hourly):
+                append(hourly[LEDGER], "ledger.csv")
+            print(now, len(hourly), "hourly paper orders", flush=True)
         print(now, minute, len(snap), "markets", len(orders), "paper orders", round((snap["seen"].iloc[0] - now).total_seconds(), 1), "s late", flush=True)
 
 
@@ -160,7 +208,7 @@ def outcomes(tickers: list[str]) -> dict[str, str]:
 
 def settle() -> tuple[pd.DataFrame, pd.DataFrame]:
     """(every paper order, the settled and filled ones with profit after the daily limit)."""
-    frozen = json.loads((REPORTS / "frozen_quarter.json").read_text())
+    frozen = strategies()
     led = pd.read_csv(LIVE / "ledger.csv", parse_dates=["entry", "exit", "seen"])
     led = led.drop_duplicates(["rule", "ticker"]).reset_index(drop=True)      # two runs at once must not count twice
     led["result"] = led["ticker"].map(outcomes(sorted(led["ticker"].unique())))
@@ -188,9 +236,6 @@ def score() -> pd.DataFrame:
     return done
 
 
-NAMES = {"favourite": "Favourites", "oil_to_crypto": "Oil to crypto", "leader": "Followers", "carry_over": "Carry-over", "ties": "Ties"}
-
-
 def hours_watched(now: pd.Timestamp) -> float:
     """Hours of the last 24 in which prices were read, at 14 readings to each 15 minutes."""
     files = [LIVE / f"quotes_{d:%Y-%m-%d}.csv" for d in (now - pd.Timedelta(days=1), now)]
@@ -201,42 +246,19 @@ def hours_watched(now: pd.Timestamp) -> float:
     return len(q[q["seen"] > now - pd.Timedelta(days=1)].drop_duplicates(["close", "minute"])) / 56
 
 
-def render(led: pd.DataFrame, done: pd.DataFrame, now: pd.Timestamp, hours: float = 0.0) -> str:
-    money = lambda x: f"{'-' if x < 0 else '+'}${abs(x):,.2f}"
-    fav, all_fav = done[done["rule"] == "favourite"].sort_values("exit"), led[led["rule"] == "favourite"]
-    profit, lost = fav["pnl"].sum(), int((fav["pnl"] < 0).sum())
-    today = fav.loc[fav["exit"] > now.floor("D"), "pnl"].sum()
-    even = (1 - fav["cost"] - 0.07 * fav["cost"] * (1 - fav["cost"])).sum()
-    waiting = int((all_fav["result"].isna() & (all_fav["contracts"] > 0)).sum())
-    out = [f"# Paper portfolio: ${ACCOUNT + profit:,.2f}", "",
-           f"Updated {now:%d %B %Y %H:%M} UTC. Paper money only; no real orders. Started at ${ACCOUNT:,}.", "",
-           "| Favourites, $100 bets | |", "|---|---|", f"| Profit so far | {money(profit)} |", f"| Today (UTC) | {money(today)} |",
-           f"| Bets settled | {len(fav)} |", f"| Bets lost | {lost} |", f"| Losses that would break even | {even:.1f} |",
-           f"| Waiting for a result | {waiting} |", f"| Filled in full | {(all_fav['contracts'] >= all_fav['wanted']).mean():.0%} |",
-           f"| Hours watched in the last 24 | {hours:.1f} |", ""]
-    if len(fav) < 200:
-        out += [f"Too early to judge: {len(fav)} of 200 bets.", ""]
-    out += ["## The same bets at bigger sizes", "Only what was really on offer.", "", "| Bet | Filled in full | Average filled | Profit |", "|---|---|---|---|"]
-    out += [f"| ${r.bet:,} | {r.fully_filled:.0%} | ${r.average_filled:,.0f} | {money(r.profit)} |" for r in by_size(fav).itertuples()] if len(fav) else []
-    out += ["", "## Other ideas, for comparison", "| Idea | Bets | Lost | Profit |", "|---|---|---|---|"]
-    for name in list(NAMES)[1:]:
-        t = done[done["rule"] == name]
-        out.append(f"| {NAMES[name]} | {len(t)} | {(t['pnl'] < 0).sum()} | {money(t['pnl'].sum())} |")
-    out += ["", "## Last 15 favourites bets", "| Closed (UTC) | Market | Side | Price | Bet | Result |", "|---|---|---|---|---|---|"]
-    out += [f"| {r.exit:%d %b %H:%M} | {r.asset} | {r.side} | {100 * r.cost:.1f}c | ${r.contracts * r.cost:,.0f} | {money(r.pnl)} |"
-            for r in fav.iloc[::-1].head(15).itertuples()]
-    return "\n".join(out) + "\n"
-
-
 def publish() -> None:
     """Write the score and save it with the ledger. Finished days of quotes are saved compressed, once."""
+    from .quarter_page import balance_chart, render, strategy_charts
     led, done = settle()
     now = pd.Timestamp.now("UTC")
     done.to_csv(LIVE / "settled.csv", index=False)
-    SCORE.write_text(render(led, done, now, hours_watched(now)))
     PAPER.mkdir(parents=True, exist_ok=True)
-    for f in ("ledger.csv", "settled.csv"):
-        shutil.copy(LIVE / f, PAPER)
+    SCORE.write_text(render(led, done, now, hours_watched(now)))
+    (PAPER / "balance.svg").write_text(balance_chart(done, now))
+    (PAPER / "strategies.svg").write_text(strategy_charts(done, now))
+    if now.minute < 15 or not (PAPER / "ledger.csv").exists():        # hourly is enough for the full record
+        for f in ("ledger.csv", "settled.csv"):
+            shutil.copy(LIVE / f, PAPER)
     for f in LIVE.glob("quotes_*.csv"):
         if f.stem[7:] < f"{now:%Y-%m-%d}" and not (PAPER / f"{f.name}.gz").exists():
             pd.read_csv(f).to_csv(PAPER / f"{f.name}.gz", index=False)

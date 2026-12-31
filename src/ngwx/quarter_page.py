@@ -1,0 +1,110 @@
+"""The score page: text and two small SVG charts, drawn by hand so each update stays a few kilobytes."""
+from html import escape
+
+import pandas as pd
+
+from .quarter_live import ACCOUNT, by_size
+from .quarter_eval import summary
+
+NAMES = {"favourite": "Favourites", "favourite_90": "Favourites from 90c", "favourite_late": "Late favourites",
+         "favourite_exits": "Favourites with exits", "hourly_crypto": "Hourly: crypto", "hourly_stocks": "Hourly: stocks",
+         "hourly_other": "Hourly: oil, gold, temperature", "oil_to_crypto": "Oil to crypto", "leader": "Followers",
+         "carry_over": "Carry-over", "ties": "Ties"}
+BLUE, INK, MUTED, GRID = "#257de0", "#191919", "#666666", "#dddddd"
+
+
+def money(x: float, cents: bool = True) -> str:
+    return f"{'-' if x < 0 else '+'}${abs(x):,.{2 if cents else 0}f}"
+
+
+def curve(t: pd.DataFrame) -> pd.Series:
+    """Running profit by closing time."""
+    return t.groupby("exit")["pnl"].sum().sort_index().cumsum()
+
+
+def line(c: pd.Series, start, end, box, width=2) -> str:
+    """A step line from zero at `start`, its zero line, and a dot on the latest value, inside box = (x, y, w, h)."""
+    x0, y0, w, h = box
+    lo, hi = min(0.0, c.min() if len(c) else 0), max(0.0, c.max() if len(c) else 0)
+    pad = max((hi - lo) * 0.08, 1)
+    lo, hi = lo - pad, hi + pad
+    X = lambda t: x0 + w * ((t - start) / (end - start))
+    Y = lambda v: y0 + h * (hi - v) / (hi - lo)
+    out = f'<line x1="{x0}" x2="{x0 + w}" y1="{Y(0):.1f}" y2="{Y(0):.1f}" stroke="{GRID}"/>'
+    if len(c):
+        d = f"M{x0} {Y(0):.1f}" + "".join(f"H{X(t):.1f}V{Y(v):.1f}" for t, v in c.items()) + f"H{x0 + w}"
+        out += f'<path d="{d}" fill="none" stroke="{BLUE}" stroke-width="{width}" stroke-linejoin="round"/>'
+        out += f'<circle cx="{x0 + w}" cy="{Y(c.iloc[-1]):.1f}" r="4" fill="{BLUE}" stroke="#fff" stroke-width="2"/>'
+    return out
+
+
+def text(x, y, s, size=13, fill=INK, weight=400, anchor="start") -> str:
+    return f'<text x="{x}" y="{y}" font-size="{size}" fill="{fill}" font-weight="{weight}" text-anchor="{anchor}">{escape(s)}</text>'
+
+
+def svg(w, h, body) -> str:
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" font-family="Helvetica,Arial,sans-serif">'
+            f'<rect width="{w}" height="{h}" fill="#ffffff"/>{body}</svg>\n')
+
+
+def span(done: pd.DataFrame, now: pd.Timestamp):
+    start = (done["entry"].min() if len(done) else now - pd.Timedelta(hours=1)).floor("h")
+    return start, max(now, start + pd.Timedelta(hours=1))
+
+
+def balance_chart(done: pd.DataFrame, now: pd.Timestamp) -> str:
+    start, end = span(done, now)
+    c = curve(done[done["rule"] == "favourite"])
+    total = c.iloc[-1] if len(c) else 0.0
+    body = text(24, 36, f"Favourites: ${ACCOUNT + total:,.2f}", 22, weight=700) + text(24, 58, f"Paper balance since {start:%d %B}, from ${ACCOUNT:,} (grey line)", 13, MUTED)
+    body += line(c, start, end, (24, 76, 740, 190), 2.5)
+    body += text(24, 290, f"{start:%d %b %H:%M}", 12, MUTED) + text(764, 290, f"{now:%d %b %H:%M} UTC", 12, MUTED, anchor="end")
+    if len(c):
+        body += text(24, 312, f"Best {money(c.max())}   Worst {money(min(0, c.min()))}", 12, MUTED)
+    return svg(800, 326, body)
+
+
+def strategy_charts(done: pd.DataFrame, now: pd.Timestamp) -> str:
+    start, end = span(done, now)
+    body = text(24, 32, "All strategies, profit so far", 18, weight=700) + text(24, 52, "Each panel has its own scale. The grey line is zero.", 13, MUTED)
+    for i, (rule, name) in enumerate(NAMES.items()):
+        x, y = 24 + (i % 3) * 256, 76 + (i // 3) * 128
+        t = done[done["rule"] == rule]
+        c = curve(t)
+        body += text(x, y + 12, name, 13, weight=700)
+        body += text(x, y + 30, f"{money(c.iloc[-1], False)}, {len(t)} bets" if len(c) else "No settled bets yet", 13, MUTED)
+        body += line(c, start, end, (x, y + 40, 226, 62))
+    return svg(800, 76 + 4 * 128, body)
+
+
+def verdict(t: pd.DataFrame) -> str:
+    if len(t) < 200 or t["exit"].nunique() < 100:
+        return "too early"
+    s = summary(t)
+    return "working" if s["pnl"] > 0 and s["t"] >= 2.6 else "not proven" if s["pnl"] > 0 else "losing"
+
+
+def render(led: pd.DataFrame, done: pd.DataFrame, now: pd.Timestamp, hours: float = 0.0) -> str:
+    fav, orders = done[done["rule"] == "favourite"].sort_values("exit"), led[led["rule"] == "favourite"]
+    even = (1 - fav["cost"] - 0.07 * fav["cost"] * (1 - fav["cost"])).sum()
+    today = done[done["exit"] > now.floor("D")]
+    out = [f"# Paper portfolio: ${ACCOUNT + fav['pnl'].sum():,.2f}", "",
+           f"Updated {now:%d %B %Y %H:%M} UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.", "",
+           "![Favourites paper balance](data/paper/balance.svg)", "", "![Profit of every strategy](data/paper/strategies.svg)", "",
+           "## Every strategy", "Each has its own $10,000 and $100 bets. With eleven running, some will look good by luck.", "",
+           "| Strategy | Profit | Today | Bets | Lost | Windows | Verdict |", "|---|---|---|---|---|---|---|"]
+    for rule, name in NAMES.items():
+        t = done[done["rule"] == rule]
+        out.append(f"| {name} | {money(t['pnl'].sum())} | {money(today.loc[today['rule'] == rule, 'pnl'].sum())} | {len(t)} | "
+                   f"{(t['pnl'] < 0).sum()} | {t['exit'].nunique()} | {verdict(t)} |")
+    out += ["", "## Favourites in detail", "| | |", "|---|---|", f"| Bets lost | {(fav['pnl'] < 0).sum()} of {len(fav)} |",
+            f"| Losses that would break even | {even:.1f} |",
+            f"| Waiting for a result | {(orders['result'].isna() & (orders['contracts'] > 0)).sum()} |",
+            f"| Filled in full | {(orders['contracts'] >= orders['wanted']).mean():.0%} |",
+            f"| Hours watched in the last 24 | {hours:.1f} |", "",
+            "The same bets at bigger sizes, buying only what was really on offer:", "", "| Bet | Filled in full | Average filled | Profit |", "|---|---|---|---|"]
+    out += [f"| ${r.bet:,} | {r.fully_filled:.0%} | ${r.average_filled:,.0f} | {money(r.profit)} |" for r in by_size(fav).itertuples()] if len(fav) else []
+    out += ["", "## Last 20 bets, all strategies", "| Closed (UTC) | Strategy | Market | Side | Price | Bet | Result |", "|---|---|---|---|---|---|---|"]
+    out += [f"| {r.exit:%d %b %H:%M} | {NAMES.get(r.rule, r.rule)} | {r.asset} | {r.side} | {100 * r.cost:.1f}c | ${r.contracts * r.cost:,.0f} | {money(r.pnl)} |"
+            for r in done.sort_values("exit", kind="stable").iloc[::-1].head(20).itertuples()]
+    return "\n".join(out) + "\n"

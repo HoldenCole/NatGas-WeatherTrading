@@ -217,3 +217,18 @@ at the end, with its pass rule unchanged. Neither one leads to real orders witho
 No limit on bets placed at the same time (the user's decision, 31 December 2026). The $300 daily limit only blocks new
 bets after losses are known, so one 15-minute window can lose more than $300: up to about $1,100 with the 11 bets at once
 seen in past data.
+
+### Revision 3c: eleven strategies on paper at once (31 December 2026, at the user's request; written before any of the new ones traded)
+Each has its own $10,000 paper account and $100 bets, buys only what is on offer, pays the taker fee, and has the $300
+daily limit. The five frozen 15-minute rules carry on. New:
+- **Favourites from 90c**: as Favourite, but from 90c (tuning +$3,066, t 1.8).
+- **Late favourites**: 95c or more after 10 of the 15 minutes (tuning +$1,373, t 0.8).
+- **Favourites with exits**: Favourite with a +50% target and a 30% stop (tuning +$709, t 1.8). The user's exit rules, live.
+- **Hourly favourites**, in three groups: crypto (BTC, ETH, SOL, XRP), stocks (S&P 500, Nasdaq), and oil, gold and
+  temperature (WTI, gold, New York, Miami). The same one-third-of-its-life moment: 20 minutes past the hour, in contracts
+  closing on the next hour, one bet per market, on the contract whose favourite is at 95c or more and nearest to it. Not
+  backtested: live paper is their first test.
+
+With eleven running, luck alone will make some look good. A strategy counts as working only with at least 200 bets in
+at least 100 separate windows, a profit, and a score of at least 2.6 (5% shared across eleven). Favourite's own 30-day
+test is unchanged. No strategy is added, dropped or adjusted because of its paper results without a new entry here.

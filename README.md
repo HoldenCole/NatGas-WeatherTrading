@@ -71,7 +71,10 @@ A scheduled task runs `python -m ngwx.quarter_forward collect` at about 17:37 UT
 30 days are saved. The pass rule is in the design document.
 
 ## Live paper trading (no real orders)
-**[SCORE.md](SCORE.md) is the running score**, updated and pushed every hour while the paper trader runs. To run it on a
+**[SCORE.md](SCORE.md) is the live page**: balance chart, a chart for each strategy, and the latest bets. It redraws every
+15 minutes while the paper trader runs. Eleven strategies run at once, each with its own $10,000 on paper: the five frozen
+15-minute rules (`reports/frozen_quarter.json`) and six added on 31 December 2026 (`reports/live_strategies.json`), three of
+them on hourly contracts for crypto, stock indexes, and oil, gold and temperature. To run it on a
 computer that stays on (Mac or Linux with Python 3.11+, curl and git; no Kalshi login needed):
 
     python3 -m venv .venv && .venv/bin/pip install -e .
