@@ -1,8 +1,8 @@
 # Paper trading: -$813.93 across all strategies
 
-**52 bets placed in the last hour, 364 in total.** Latest: Carry-over, BNB, 21:31 UTC.
+**50 bets placed in the last hour, 369 in total.** Latest: Followers, NATGAS, 21:37 UTC.
 
-Updated 31 December 2026 21:33 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
+Updated 31 December 2026 21:39 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
 
 Favourites, the main strategy, stands at $10,030.68. It only bets when a price reaches 95c five minutes in, so its line can stay flat for hours.
 
@@ -29,6 +29,10 @@ Days run midnight to midnight, New York time. A bet counts on the day it closes.
 | Followers | +$70.71 | +$223.48 | +$294.19 | +$294.19 |
 | Carry-over | -$693.98 | +$0.00 | -$693.98 | -$693.98 |
 | Ties | -$25.07 | -$308.96 | -$334.03 | -$334.03 |
+| Opposite: oil to crypto | +$0.00 | +$0.00 | +$0.00 | +$0.00 |
+| Opposite: ties | +$0.00 | +$0.00 | +$0.00 | +$0.00 |
+| Opposite: carry-over | +$0.00 | +$0.00 | +$0.00 | +$0.00 |
+| Opposite: from 90c | +$0.00 | +$0.00 | +$0.00 | +$0.00 |
 | **All** | +$252.27 | -$1,066.19 | -$813.93 | -$813.93 |
 
 ## Every day so far
@@ -48,7 +52,7 @@ Days run midnight to midnight, New York time. A bet counts on the day it closes.
 ![Profit of every strategy](data/paper/strategies.svg)
 
 ## Every strategy
-Each has its own $10,000 and $100 bets. With eleven running, some will look good by luck.
+Each has its own $10,000 and $100 bets. With 15 running, some will look good by luck. The opposites take the other side of the same bets, so each pair together always loses the price gap and two fees.
 
 | Strategy | Profit | Bets | Lost | Windows | Verdict |
 |---|---|---|---|---|---|
@@ -63,6 +67,10 @@ Each has its own $10,000 and $100 bets. With eleven running, some will look good
 | Followers | +$294.19 | 59 | 15 | 24 | too early |
 | Carry-over | -$693.98 | 7 | 7 | 1 | too early |
 | Ties | -$334.03 | 6 | 5 | 4 | too early |
+| Opposite: oil to crypto | +$0.00 | 0 | 0 | 0 | too early |
+| Opposite: ties | +$0.00 | 0 | 0 | 0 | too early |
+| Opposite: carry-over | +$0.00 | 0 | 0 | 0 | too early |
+| Opposite: from 90c | +$0.00 | 0 | 0 | 0 | too early |
 
 ## Favourites in detail
 | | |
@@ -71,7 +79,7 @@ Each has its own $10,000 and $100 bets. With eleven running, some will look good
 | Losses that would break even | 0.4 |
 | Waiting for a result | 0 |
 | Filled in full | 67% |
-| Hours watched in the last 24 | 6.9 |
+| Hours watched in the last 24 | 7.0 |
 
 The same bets at bigger sizes, buying only what was really on offer:
 
