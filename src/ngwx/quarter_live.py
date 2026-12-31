@@ -191,7 +191,17 @@ def score() -> pd.DataFrame:
 NAMES = {"favourite": "Favourites", "oil_to_crypto": "Oil to crypto", "leader": "Followers", "carry_over": "Carry-over", "ties": "Ties"}
 
 
-def render(led: pd.DataFrame, done: pd.DataFrame, now: pd.Timestamp) -> str:
+def hours_watched(now: pd.Timestamp) -> float:
+    """Hours of the last 24 in which prices were read, at 14 readings to each 15 minutes."""
+    files = [LIVE / f"quotes_{d:%Y-%m-%d}.csv" for d in (now - pd.Timedelta(days=1), now)]
+    seen = [pd.read_csv(f, usecols=["close", "minute", "seen"], parse_dates=["seen"]) for f in files if f.exists()]
+    if not seen:
+        return 0.0
+    q = pd.concat(seen)
+    return len(q[q["seen"] > now - pd.Timedelta(days=1)].drop_duplicates(["close", "minute"])) / 56
+
+
+def render(led: pd.DataFrame, done: pd.DataFrame, now: pd.Timestamp, hours: float = 0.0) -> str:
     money = lambda x: f"{'-' if x < 0 else '+'}${abs(x):,.2f}"
     fav, all_fav = done[done["rule"] == "favourite"].sort_values("exit"), led[led["rule"] == "favourite"]
     profit, lost = fav["pnl"].sum(), int((fav["pnl"] < 0).sum())
@@ -202,7 +212,8 @@ def render(led: pd.DataFrame, done: pd.DataFrame, now: pd.Timestamp) -> str:
            f"Updated {now:%d %B %Y %H:%M} UTC. Paper money only; no real orders. Started at ${ACCOUNT:,}.", "",
            "| Favourites, $100 bets | |", "|---|---|", f"| Profit so far | {money(profit)} |", f"| Today (UTC) | {money(today)} |",
            f"| Bets settled | {len(fav)} |", f"| Bets lost | {lost} |", f"| Losses that would break even | {even:.1f} |",
-           f"| Waiting for a result | {waiting} |", f"| Filled in full | {(all_fav['contracts'] >= all_fav['wanted']).mean():.0%} |", ""]
+           f"| Waiting for a result | {waiting} |", f"| Filled in full | {(all_fav['contracts'] >= all_fav['wanted']).mean():.0%} |",
+           f"| Hours watched in the last 24 | {hours:.1f} |", ""]
     if len(fav) < 200:
         out += [f"Too early to judge: {len(fav)} of 200 bets.", ""]
     out += ["## The same bets at bigger sizes", "Only what was really on offer.", "", "| Bet | Filled in full | Average filled | Profit |", "|---|---|---|---|"]
@@ -222,7 +233,7 @@ def publish() -> None:
     led, done = settle()
     now = pd.Timestamp.now("UTC")
     done.to_csv(LIVE / "settled.csv", index=False)
-    SCORE.write_text(render(led, done, now))
+    SCORE.write_text(render(led, done, now, hours_watched(now)))
     PAPER.mkdir(parents=True, exist_ok=True)
     for f in ("ledger.csv", "settled.csv"):
         shutil.copy(LIVE / f, PAPER)
