@@ -191,3 +191,15 @@ because the user asked for live testing and that costs nothing.
 
 Written before any trade result for it. It was picked from a table of 400 links, so tuning flatters it and the held-back
 days are the real test. Same rules; luck limit now 2% (five ideas). Trades at the close of minute 1.
+
+10e result: dropped on tuning (+$13,924 in 1,809 trades but only 201 separate moments, t 1.35, luck 35%). Held back:
+-$884, t -0.2 with the daily limit.
+Favourite, held back, for information: +$277 in 426 trades with the daily limit, t 0.65 (needed 1). Over both periods
+23 of 1,284 bets lost against about 38 at break-even. Still dropped: it misses both limits.
+Exits: over the 17 December tuning data, holding to settlement beat all three target/stop plans in 40 of 51 versions,
+because each sale pays the gap and a second fee.
+
+**Forward test of Favourite (written 31 December, before any of its days):** the frozen version, contracts closing from
+31 December 2026 00:15 to 30 January 2027 00:00 UTC, scored once at the end with the $300 daily limit. It passes to
+paper trading with real order sizes if it makes a profit, t is at least 2, and that few losses would happen less than 5%
+of the time if prices were right, treating all bets in the same 15 minutes as one.

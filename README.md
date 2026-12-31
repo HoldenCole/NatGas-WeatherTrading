@@ -19,6 +19,21 @@ To pass, a strategy needs a tuning t-statistic of 2, a luck probability of at mo
 | Steady, idea 8: earn the gap on daily lows with resting orders | +$34, t 0.6, luck 79% | not scored | drop |
 | Steady, idea 9: daily lows during the day, from airport readings | +$749, t 1.2, luck 26% | not scored | drop |
 
+### 15-minute contracts (20 Kalshi markets, $100 bets, 26 November to 30 December 2026)
+| Idea | Tuning | Held back | Verdict |
+|---|---|---|---|
+| Favourite: buy the side at 95c or more after 5 minutes, hold | +$1,221, t 3.0, luck 2.9% (limit 2.5%) | +$277, t 0.7 | drop; forward test running |
+| Oil to crypto: follow oil's last move | +$13,924, t 1.4, luck 35% | -$884, t -0.2 | drop |
+| Carry-over, leader, ties | t -0.1, 0.2, 0.1 | not scored | drop |
+
+Profit targets with a 30% stop did worse than holding in 40 of 51 versions. Related markets move together in the same
+15 minutes (WTI and Brent 0.95, BTC and ETH 0.87, gold and silver 0.85; natural gas with almost nothing), but one
+market's move says almost nothing about another's next one. Links: `reports/links_same.csv`, `links_next.csv`.
+
+    .venv/bin/python -m ngwx.quarter download 2026-11-26 2026-12-30
+    .venv/bin/python -m ngwx.quarter_live run 115      # paper only, no way to place an order
+    .venv/bin/python -m ngwx.quarter_live score
+
 ## What the data shows
 - Gas prices react to forecast changes the same day (correlation 0.22) and almost not at all the next day (0.02).
   Overnight changes are already in the opening gap (0.23); nothing is left from open to close (-0.03).

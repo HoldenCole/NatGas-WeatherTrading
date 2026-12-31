@@ -1,0 +1,110 @@
+{
+  "favourite": {
+    "params": {
+      "minute": 5,
+      "level": 0.95,
+      "side": "favourite",
+      "exits": "hold"
+    },
+    "tuning": {
+      "trades": 821,
+      "slots": 356,
+      "pnl": 1221.17,
+      "cents_per_contract": 1.446,
+      "win": 0.985,
+      "t": 3.03,
+      "days_up": "18/22"
+    },
+    "luck": 0.029,
+    "one_minute_late": {
+      "trades": 816,
+      "slots": 356,
+      "pnl": 1321.23,
+      "cents_per_contract": 1.57,
+      "win": 0.985,
+      "t": 3.4,
+      "days_up": "18/22"
+    },
+    "holdout": {
+      "trades": 426,
+      "slots": 195,
+      "pnl": 277.16,
+      "cents_per_contract": 0.632,
+      "win": 0.977,
+      "t": 0.65,
+      "days_up": "11/14"
+    },
+    "holdout_no_daily_limit": {
+      "trades": 463,
+      "slots": 210,
+      "pnl": 287.4,
+      "cents_per_contract": 0.603,
+      "win": 0.976,
+      "t": 0.66,
+      "days_up": "11/14"
+    },
+    "holdout_one_minute_late": {
+      "trades": 437,
+      "slots": 199,
+      "pnl": 182.98,
+      "cents_per_contract": 0.407,
+      "win": 0.975,
+      "t": 0.42,
+      "days_up": "11/14"
+    },
+    "verdict": "drop"
+  },
+  "oil_to_crypto": {
+    "params": {
+      "threshold": 2,
+      "exits": "hold"
+    },
+    "tuning": {
+      "trades": 1809,
+      "slots": 201,
+      "pnl": 13924.24,
+      "cents_per_contract": 3.596,
+      "win": 0.561,
+      "t": 1.35,
+      "days_up": "11/17"
+    },
+    "luck": 0.3536,
+    "one_minute_late": {
+      "trades": 1809,
+      "slots": 201,
+      "pnl": 13562.67,
+      "cents_per_contract": 3.368,
+      "win": 0.561,
+      "t": 1.25,
+      "days_up": "10/17"
+    },
+    "holdout": {
+      "trades": 297,
+      "slots": 33,
+      "pnl": -883.75,
+      "cents_per_contract": -1.345,
+      "win": 0.492,
+      "t": -0.2,
+      "days_up": "4/11"
+    },
+    "holdout_no_daily_limit": {
+      "trades": 1116,
+      "slots": 124,
+      "pnl": 850.6,
+      "cents_per_contract": 0.339,
+      "win": 0.504,
+      "t": 0.1,
+      "days_up": "7/11"
+    },
+    "holdout_one_minute_late": {
+      "trades": 369,
+      "slots": 41,
+      "pnl": 3046.64,
+      "cents_per_contract": 3.387,
+      "win": 0.518,
+      "t": 0.53,
+      "days_up": "5/11"
+    },
+    "verdict": "drop"
+  }
+}
