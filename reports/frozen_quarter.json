@@ -104,5 +104,30 @@
       "t": 1.26,
       "days_up": "13/22"
     }
+  },
+  "oil_to_crypto": {
+    "params": {
+      "threshold": 2,
+      "exits": "hold"
+    },
+    "tuning": {
+      "trades": 1809,
+      "slots": 201,
+      "pnl": 13924.24,
+      "cents_per_contract": 3.596,
+      "win": 0.561,
+      "t": 1.35,
+      "days_up": "11/17"
+    },
+    "luck": 0.3536,
+    "one_minute_late": {
+      "trades": 1809,
+      "slots": 201,
+      "pnl": 13562.67,
+      "cents_per_contract": 3.368,
+      "win": 0.561,
+      "t": 1.25,
+      "days_up": "10/17"
+    }
   }
 }
