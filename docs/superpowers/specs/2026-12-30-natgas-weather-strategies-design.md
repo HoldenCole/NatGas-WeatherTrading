@@ -213,3 +213,7 @@ the score or luck limit. Today that is Favourite only. The live trader also foll
 comparison. Rules stay frozen while they are paper traded, and paper results are shown as they come in: this replaces
 the sentence above about the live run being used for sizes only. The 30-day test on every contract is still scored once,
 at the end, with its pass rule unchanged. Neither one leads to real orders without the user's approval.
+
+No limit on bets placed at the same time (the user's decision, 31 December 2026). The $300 daily limit only blocks new
+bets after losses are known, so one 15-minute window can lose more than $300: up to about $1,100 with the 11 bets at once
+seen in past data.
