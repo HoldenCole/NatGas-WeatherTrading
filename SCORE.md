@@ -1,6 +1,6 @@
 # Paper portfolio: $10,030.68
 
-Updated 31 December 2026 17:18 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
+Updated 31 December 2026 17:33 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
 
 ![Favourites paper balance](data/paper/balance.svg)
 
@@ -12,8 +12,8 @@ Each has its own $10,000 and $100 bets. With eleven running, some will look good
 | Strategy | Profit | Today | Bets | Lost | Windows | Verdict |
 |---|---|---|---|---|---|---|
 | Favourites | +$30.68 | +$30.68 | 15 | 0 | 5 | too early |
-| Favourites from 90c | -$83.50 | -$83.50 | 6 | 1 | 2 | too early |
-| Late favourites | +$37.60 | +$37.60 | 25 | 0 | 4 | too early |
+| Favourites from 90c | -$81.90 | -$81.90 | 7 | 1 | 3 | too early |
+| Late favourites | +$47.45 | +$47.45 | 29 | 0 | 5 | too early |
 | Favourites with exits | +$2.88 | +$2.88 | 1 | 0 | 1 | too early |
 | Hourly: crypto | +$7.45 | +$7.45 | 3 | 0 | 1 | too early |
 | Hourly: stocks | +$5.76 | +$5.76 | 2 | 0 | 1 | too early |
@@ -30,7 +30,7 @@ Each has its own $10,000 and $100 bets. With eleven running, some will look good
 | Losses that would break even | 0.4 |
 | Waiting for a result | 0 |
 | Filled in full | 67% |
-| Hours watched in the last 24 | 2.9 |
+| Hours watched in the last 24 | 3.1 |
 
 The same bets at bigger sizes, buying only what was really on offer:
 
@@ -44,6 +44,11 @@ The same bets at bigger sizes, buying only what was really on offer:
 ## Last 20 bets, all strategies
 | Closed (UTC) | Strategy | Market | Side | Price | Bet | Result |
 |---|---|---|---|---|---|---|
+| 31 Dec 17:30 | Late favourites | COPPER | no | 97.0c | $100 | +$2.88 |
+| 31 Dec 17:30 | Late favourites | BNB | yes | 98.5c | $99 | +$1.41 |
+| 31 Dec 17:30 | Late favourites | ZEC | yes | 98.4c | $99 | +$1.50 |
+| 31 Dec 17:30 | Late favourites | SOL | yes | 95.8c | $100 | +$4.07 |
+| 31 Dec 17:30 | Favourites from 90c | SILVER | no | 91.4c | $18 | +$1.60 |
 | 31 Dec 17:15 | Late favourites | COPPER | yes | 99.0c | $100 | +$0.94 |
 | 31 Dec 17:15 | Late favourites | SILVER | yes | 95.6c | $1 | +$0.03 |
 | 31 Dec 17:15 | Late favourites | HYPE | no | 96.1c | $100 | +$3.78 |
@@ -59,8 +64,3 @@ The same bets at bigger sizes, buying only what was really on offer:
 | 31 Dec 15:30 | Ties | WTI | yes | 53.0c | $100 | -$102.92 |
 | 31 Dec 15:30 | Oil to crypto | NEAR | yes | 50.0c | $12 | -$11.91 |
 | 31 Dec 15:30 | Oil to crypto | BNB | yes | 59.0c | $100 | +$66.42 |
-| 31 Dec 15:30 | Oil to crypto | ZEC | yes | 60.0c | $77 | +$49.43 |
-| 31 Dec 15:30 | Oil to crypto | HYPE | yes | 48.0c | $100 | +$104.52 |
-| 31 Dec 15:30 | Oil to crypto | DOGE | yes | 55.0c | $100 | +$78.31 |
-| 31 Dec 15:30 | Oil to crypto | SOL | yes | 48.0c | $50 | -$52.24 |
-| 31 Dec 15:30 | Oil to crypto | XRP | yes | 67.0c | $1 | +$0.31 |
