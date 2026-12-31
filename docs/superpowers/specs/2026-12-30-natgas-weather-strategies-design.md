@@ -232,3 +232,17 @@ daily limit. The five frozen 15-minute rules carry on. New:
 With eleven running, luck alone will make some look good. A strategy counts as working only with at least 200 bets in
 at least 100 separate windows, a profit, and a score of at least 2.6 (5% shared across eleven). Favourite's own 30-day
 test is unchanged. No strategy is added, dropped or adjusted because of its paper results without a new entry here.
+
+### Revision 3d: the opposite of the losing strategies (31 December 2026, at the user's request; written before any of it was run)
+The four 15-minute strategies that were losing in live paper trading at 21:32 UTC on 31 December: oil to crypto, ties,
+carry-over, and favourites from 90c. The opposite takes the same contracts at the same minute and buys the other side at its
+own asking price, $100, held to settlement. It is not the original's result with the sign flipped: both sides pay the gap
+between bid and ask and the fee, so the two together always lose that amount.
+
+**Past data:** no settings are chosen, so all of 26 November to 30 December is scored once, split into the tuning days and
+the later days. The losers were picked from live results, not from this data. But carry-over's direction was the better of
+two on the tuning days, so for its opposite only the later days are a fair test. An opposite passes with a profit in both parts and a
+score of at least 2.24 overall (5% shared across four).
+
+**Live:** all four are paper traded whatever the past data says, each with its own $10,000. That makes fifteen strategies, so
+the score needed to count as working rises from 2.6 to 2.7 for all of them.
