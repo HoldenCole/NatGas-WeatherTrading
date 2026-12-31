@@ -54,9 +54,9 @@ def span(done: pd.DataFrame, now: pd.Timestamp):
 
 def balance_chart(done: pd.DataFrame, now: pd.Timestamp) -> str:
     start, end = span(done, now)
-    c = curve(done[done["rule"] == "favourite"])
+    c = curve(done)
     total = c.iloc[-1] if len(c) else 0.0
-    body = text(24, 36, f"Favourites: ${ACCOUNT + total:,.2f}", 22, weight=700) + text(24, 58, f"Paper balance since {start:%d %B}, from ${ACCOUNT:,} (grey line)", 13, MUTED)
+    body = text(24, 36, f"All strategies: {money(total)}", 22, weight=700) + text(24, 58, f"Paper profit or loss since {start:%d %B}. The grey line is zero.", 13, MUTED)
     body += line(c, start, end, (24, 76, 740, 190), 2.5)
     body += text(24, 290, f"{start:%d %b %H:%M}", 12, MUTED) + text(764, 290, f"{now:%d %b %H:%M} UTC", 12, MUTED, anchor="end")
     if len(c):
@@ -77,6 +77,42 @@ def strategy_charts(done: pd.DataFrame, now: pd.Timestamp) -> str:
     return svg(800, 76 + 4 * 128, body)
 
 
+def updown(x: float) -> str:
+    return f"{'▲' if x > 0 else '▼' if x < 0 else '–'} {money(x)}"
+
+
+def trading_day(t):
+    """The New York date a bet closed on; one closing at midnight belongs to the day that just ended."""
+    return (t - pd.Timedelta(seconds=1)).dt.tz_convert("America/New_York").dt.tz_localize(None).dt.normalize()
+
+
+def pnl_tables(done: pd.DataFrame, now: pd.Timestamp) -> list[str]:
+    """Today, week to date and total; then each day of this week by strategy; then every day and week so far."""
+    today = now.tz_convert("America/New_York").tz_localize(None).normalize()
+    monday = today - pd.Timedelta(days=today.weekday())
+    d = done.assign(day=trading_day(done["exit"]))
+    d["week"] = d["day"] - pd.to_timedelta(d["day"].dt.day_of_week, unit="D")
+    first = min(d["day"].min(), today) if len(d) else today
+    row = lambda label, t: f"| {label} | {updown(t['pnl'].sum())} | {len(t)} | {(t['pnl'] > 0).sum()} | {(t['pnl'] < 0).sum()} |"
+    head = ["| | Profit or loss | Bets | Won | Lost |", "|---|---|---|---|---|"]
+    out = ["## Profit and loss", *head, row(f"**Today**, {today:%a %d %b}", d[d["day"] == today]),
+           row(f"**This week**, from {monday:%a %d %b}", d[d["week"] == monday]), row(f"**Total**, from {first:%a %d %b}", d), "",
+           "Days run midnight to midnight, New York time. A bet counts on the day it closes.", ""]
+    days = pd.date_range(max(monday, first), today)
+    out += ["## This week by strategy", "| Strategy | " + " | ".join(f"{x:%a %d}" for x in days) + " | Week | Total |", "|---" * (len(days) + 3) + "|"]
+    for name, t in [(NAMES[k], d[d["rule"] == k]) for k in NAMES] + [("**All**", d)]:
+        cells = [t.loc[t["day"] == x, "pnl"].sum() for x in days] + [t.loc[t["week"] == monday, "pnl"].sum(), t["pnl"].sum()]
+        out.append(f"| {name} | " + " | ".join(money(c) for c in cells) + " |")
+    out += ["", "## Every day so far", "| Day | Profit or loss | Running total | Bets | Lost |", "|---|---|---|---|---|"]
+    for x in pd.date_range(first, today)[::-1]:
+        t = d[d["day"] == x]
+        out.append(f"| {x:%a %d %b} | {updown(t['pnl'].sum())} | {money(d.loc[d['day'] <= x, 'pnl'].sum())} | {len(t)} | {(t['pnl'] < 0).sum()} |")
+    out += ["", "## Every week so far", *head]
+    out += [row(f"{w:%d %b} to {w + pd.Timedelta(days=6):%d %b}", d[d["week"] == w])
+            for w in pd.date_range(first - pd.Timedelta(days=first.weekday()), monday, freq="7D")[::-1]]
+    return out + [""]
+
+
 def verdict(t: pd.DataFrame) -> str:
     if len(t) < 200 or t["exit"].nunique() < 100:
         return "too early"
@@ -87,7 +123,6 @@ def verdict(t: pd.DataFrame) -> str:
 def render(led: pd.DataFrame, done: pd.DataFrame, now: pd.Timestamp, hours: float = 0.0) -> str:
     fav, orders = done[done["rule"] == "favourite"].sort_values("exit"), led[led["rule"] == "favourite"]
     even = (1 - fav["cost"] - 0.07 * fav["cost"] * (1 - fav["cost"])).sum()
-    today = done[done["exit"] > now.floor("D")]
     placed = led[led["contracts"] > 0].sort_values("entry", kind="stable")
     recent = (placed["entry"] > now - pd.Timedelta(hours=1)).sum()
     latest = f" Latest: {NAMES.get(placed['rule'].iloc[-1])}, {placed['asset'].iloc[-1]}, {placed['entry'].iloc[-1]:%H:%M} UTC." if len(placed) else ""
@@ -96,12 +131,12 @@ def render(led: pd.DataFrame, done: pd.DataFrame, now: pd.Timestamp, hours: floa
            f"Updated {now:%d %B %Y %H:%M} UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.", "",
            f"Favourites, the main strategy, stands at ${ACCOUNT + fav['pnl'].sum():,.2f}. It only bets when a price reaches 95c five minutes in, "
            "so its line can stay flat for hours.", "",
-           "![Favourites paper balance](data/paper/balance.svg)", "", "![Profit of every strategy](data/paper/strategies.svg)", "",
+           *pnl_tables(done, now), "## Trend", "![Profit across all strategies](data/paper/balance.svg)", "", "![Profit of every strategy](data/paper/strategies.svg)", "",
            "## Every strategy", "Each has its own $10,000 and $100 bets. With eleven running, some will look good by luck.", "",
-           "| Strategy | Profit | Today | Bets | Lost | Windows | Verdict |", "|---|---|---|---|---|---|---|"]
+           "| Strategy | Profit | Bets | Lost | Windows | Verdict |", "|---|---|---|---|---|---|"]
     for rule, name in NAMES.items():
         t = done[done["rule"] == rule]
-        out.append(f"| {name} | {money(t['pnl'].sum())} | {money(today.loc[today['rule'] == rule, 'pnl'].sum())} | {len(t)} | "
+        out.append(f"| {name} | {money(t['pnl'].sum())} | {len(t)} | "
                    f"{(t['pnl'] < 0).sum()} | {t['exit'].nunique()} | {verdict(t)} |")
     out += ["", "## Favourites in detail", "| | |", "|---|---|", f"| Bets lost | {(fav['pnl'] < 0).sum()} of {len(fav)} |",
             f"| Losses that would break even | {even:.1f} |",

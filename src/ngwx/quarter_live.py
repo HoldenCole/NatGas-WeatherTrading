@@ -255,7 +255,7 @@ def publish() -> None:
     now = pd.Timestamp.now("UTC")
     done.to_csv(LIVE / "settled.csv", index=False)
     PAPER.mkdir(parents=True, exist_ok=True)
-    SCORE.write_text(render(led, done, now, hours_watched(now)))
+    SCORE.write_text(render(led, done, now, hours_watched(now)), encoding="utf-8")
     (PAPER / "balance.svg").write_text(balance_chart(done, now))
     (PAPER / "strategies.svg").write_text(strategy_charts(done, now))
     shutil.copy(LIVE / "ledger.csv", PAPER)

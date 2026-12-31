@@ -125,7 +125,7 @@ def test_score_page_and_charts():
                         "exit": [now - pd.Timedelta(days=1), now], "asset": "S&P 500", "side": "yes", "cost": 0.97, "contracts": 100.0,
                         "wanted": 103.0, "offered": 100.0, "result": ["no", "yes"], "pnl": [-97.21, 2.79]})
     page = render(led, led, now)
-    assert "$9,905.58" in page and "| Bets lost | 1 of 2 |" in page and "| Favourites | -$94.42 | +$2.79 | 2 | 1 | 2 | too early |" in page
+    assert "$9,905.58" in page and "| Bets lost | 1 of 2 |" in page and "| Favourites | -$94.42 | 2 | 1 | 2 | too early |" in page
     for chart in (balance_chart(led, now), strategy_charts(led, now), strategy_charts(led.iloc[:0], now)):
         parseString(chart)
 
@@ -138,3 +138,17 @@ def test_hourly_pick_takes_the_favourite_nearest_95_cents():
     o = hourly_pick("BTC", markets, close, close)
     assert (o["ticker"], o["side"], o["cost"], o["contracts"], o["wanted"]) == ("near", "no", 0.97, 40, 103)
     assert hourly_pick("BTC", markets[2:], close, close) is None
+
+
+def test_daily_and_weekly_profit_use_new_york_days():
+    from ngwx.quarter_page import pnl_tables
+    ny = lambda t: pd.Timestamp(t, tz="America/New_York").tz_convert("UTC")
+    exits = ["2027-01-03 23:45", "2027-01-04 00:15", "2027-01-05 00:00", "2027-01-05 21:00"]      # Sunday, Monday, Monday, Tuesday
+    done = pd.DataFrame({"rule": "favourite", "exit": [ny(t) for t in exits], "pnl": [-100.0, 3.0, 4.0, 5.0]})
+    page = "\n".join(pnl_tables(done, ny("2027-01-05 22:00")))
+    assert "| **Today**, Tue 05 Jan | ▲ +$5.00 | 1 | 1 | 0 |" in page
+    assert "| **This week**, from Mon 04 Jan | ▲ +$12.00 | 3 | 3 | 0 |" in page
+    assert "| **Total**, from Sun 03 Jan | ▼ -$88.00 | 4 | 3 | 1 |" in page
+    assert "| **All** | +$7.00 | +$5.00 | +$12.00 | -$88.00 |" in page
+    assert "| Mon 04 Jan | ▲ +$7.00 | -$93.00 | 2 | 0 |" in page and "| 28 Dec to 03 Jan | ▼ -$100.00 | 1 | 0 | 1 |" in page
+    assert "| **Total**" in "\n".join(pnl_tables(done.iloc[:0], ny("2027-01-05 22:00")))
