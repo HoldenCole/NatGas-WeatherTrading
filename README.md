@@ -65,10 +65,12 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 ```
 Tables are in `data/processed/`; raw downloads are cached in `data/raw/` and not committed.
 
-## Daily recording
-`python -m ngwx.record` saves the next day's high and low temperature markets for seven cities, with every order-book
-level, to `data/recorded/`. A scheduled task runs it at 22:07 UTC each day, just after the backtest's decision time.
-It only reads public data. These days are new to every strategy, so they are the final test before real money.
+## Forward test (31 December 2026 to 29 January 2027)
+A scheduled task runs `python -m ngwx.quarter_forward collect` at about 22:07 UTC each day. It saves every finished day of
+15-minute contracts to `data/forward/` and shows no results. `python -m ngwx.quarter_forward score` runs once, after all
+30 days are saved. The pass rule is in the design document.
+
+The daily weather recording (`python -m ngwx.record`, `data/recorded/`) ran once, on 30 December 2026, and was replaced.
 
 ## Known limits
 - Option premiums are Black-Scholes values, not quotes. Costs are assumptions: 8% of value each way plus commission.

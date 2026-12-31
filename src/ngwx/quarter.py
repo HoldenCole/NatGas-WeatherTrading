@@ -63,7 +63,7 @@ def fetch_quotes(tickers: dict[str, pd.Timestamp], block: pd.Timestamp) -> list[
     return rows
 
 
-def download(first: str, last: str) -> pd.DataFrame:
+def fetch_table(first: str, last: str) -> pd.DataFrame:
     df = pd.concat([fetch_contracts(a, first, last) for a in SERIES], ignore_index=True)
     print(len(df), "contracts", time.strftime("%H:%M:%S"), flush=True)
     origin = pd.Timestamp(first, tz="UTC")
@@ -73,7 +73,11 @@ def download(first: str, last: str) -> pd.DataFrame:
         rows += fetch_quotes(dict(zip(g["ticker"], g["close"])), b)
         if n % 50 == 0:
             print(n, b, time.strftime("%H:%M:%S"), flush=True)
-    df = df.merge(pd.DataFrame(rows), on="ticker", how="left")
+    return df.merge(pd.DataFrame(rows), on="ticker", how="left")
+
+
+def download(first: str, last: str) -> pd.DataFrame:
+    df = fetch_table(first, last)
     df.to_pickle(DIR / f"table_{first}_{last}.pkl")
     print("done", flush=True)
     return df
