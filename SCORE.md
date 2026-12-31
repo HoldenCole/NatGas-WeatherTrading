@@ -1,6 +1,6 @@
 # Paper portfolio: $10,024.92
 
-Updated 31 December 2026 14:29 UTC. Paper money only; no real orders. Started at $10,000.
+Updated 31 December 2026 14:30 UTC. Paper money only; no real orders. Started at $10,000.
 
 | Favourites, $100 bets | |
 |---|---|
@@ -11,6 +11,7 @@ Updated 31 December 2026 14:29 UTC. Paper money only; no real orders. Started at
 | Losses that would break even | 0.4 |
 | Waiting for a result | 0 |
 | Filled in full | 62% |
+| Hours watched in the last 24 | 1.8 |
 
 Too early to judge: 13 of 200 bets.
 
