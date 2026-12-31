@@ -88,8 +88,14 @@ def render(led: pd.DataFrame, done: pd.DataFrame, now: pd.Timestamp, hours: floa
     fav, orders = done[done["rule"] == "favourite"].sort_values("exit"), led[led["rule"] == "favourite"]
     even = (1 - fav["cost"] - 0.07 * fav["cost"] * (1 - fav["cost"])).sum()
     today = done[done["exit"] > now.floor("D")]
-    out = [f"# Paper portfolio: ${ACCOUNT + fav['pnl'].sum():,.2f}", "",
+    placed = led[led["contracts"] > 0].sort_values("entry", kind="stable")
+    recent = (placed["entry"] > now - pd.Timedelta(hours=1)).sum()
+    latest = f" Latest: {NAMES.get(placed['rule'].iloc[-1])}, {placed['asset'].iloc[-1]}, {placed['entry'].iloc[-1]:%H:%M} UTC." if len(placed) else ""
+    out = [f"# Paper trading: {money(done['pnl'].sum())} across all strategies", "",
+           f"**{recent} bets placed in the last hour, {len(placed)} in total.**{latest}", "",
            f"Updated {now:%d %B %Y %H:%M} UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.", "",
+           f"Favourites, the main strategy, stands at ${ACCOUNT + fav['pnl'].sum():,.2f}. It only bets when a price reaches 95c five minutes in, "
+           "so its line can stay flat for hours.", "",
            "![Favourites paper balance](data/paper/balance.svg)", "", "![Profit of every strategy](data/paper/strategies.svg)", "",
            "## Every strategy", "Each has its own $10,000 and $100 bets. With eleven running, some will look good by luck.", "",
            "| Strategy | Profit | Today | Bets | Lost | Windows | Verdict |", "|---|---|---|---|---|---|---|"]
