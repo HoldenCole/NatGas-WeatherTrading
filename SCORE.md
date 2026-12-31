@@ -1,6 +1,6 @@
 # Paper portfolio: $10,030.68
 
-Updated 31 December 2026 19:33 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
+Updated 31 December 2026 19:48 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
 
 ![Favourites paper balance](data/paper/balance.svg)
 
@@ -13,13 +13,13 @@ Each has its own $10,000 and $100 bets. With eleven running, some will look good
 |---|---|---|---|---|---|---|
 | Favourites | +$30.68 | +$30.68 | 15 | 0 | 5 | too early |
 | Favourites from 90c | -$58.80 | -$58.80 | 11 | 1 | 5 | too early |
-| Late favourites | +$87.12 | +$87.12 | 51 | 0 | 12 | too early |
+| Late favourites | +$92.04 | +$92.04 | 55 | 0 | 13 | too early |
 | Favourites with exits | +$2.88 | +$2.88 | 1 | 0 | 1 | too early |
 | Hourly: crypto | +$12.27 | +$12.27 | 5 | 0 | 2 | too early |
 | Hourly: stocks | +$8.72 | +$8.72 | 4 | 0 | 2 | too early |
 | Hourly: oil, gold, temperature | +$7.68 | +$7.68 | 7 | 0 | 2 | too early |
 | Oil to crypto | -$248.24 | -$248.24 | 70 | 31 | 8 | too early |
-| Followers | +$84.35 | +$84.35 | 41 | 11 | 16 | too early |
+| Followers | +$98.53 | +$98.53 | 44 | 12 | 17 | too early |
 | Carry-over | -$693.98 | -$693.98 | 7 | 7 | 1 | too early |
 | Ties | -$334.03 | -$334.03 | 6 | 5 | 4 | too early |
 
@@ -30,7 +30,7 @@ Each has its own $10,000 and $100 bets. With eleven running, some will look good
 | Losses that would break even | 0.4 |
 | Waiting for a result | 0 |
 | Filled in full | 67% |
-| Hours watched in the last 24 | 5.0 |
+| Hours watched in the last 24 | 5.3 |
 
 The same bets at bigger sizes, buying only what was really on offer:
 
@@ -44,6 +44,13 @@ The same bets at bigger sizes, buying only what was really on offer:
 ## Last 20 bets, all strategies
 | Closed (UTC) | Strategy | Market | Side | Price | Bet | Result |
 |---|---|---|---|---|---|---|
+| 31 Dec 19:45 | Followers | NEAR | no | 43.0c | $49 | +$63.02 |
+| 31 Dec 19:45 | Followers | DOGE | no | 64.0c | $100 | +$53.64 |
+| 31 Dec 19:45 | Followers | SOL | no | 62.0c | $100 | -$102.48 |
+| 31 Dec 19:45 | Late favourites | HYPE | yes | 96.5c | $99 | +$3.36 |
+| 31 Dec 19:45 | Late favourites | XRP | yes | 99.8c | $100 | +$0.18 |
+| 31 Dec 19:45 | Late favourites | ETH | yes | 99.8c | $100 | +$0.18 |
+| 31 Dec 19:45 | Late favourites | BTC | yes | 98.7c | $100 | +$1.21 |
 | 31 Dec 19:30 | Late favourites | NEAR | yes | 98.7c | $67 | +$0.81 |
 | 31 Dec 19:30 | Late favourites | BNB | yes | 98.7c | $100 | +$1.21 |
 | 31 Dec 19:30 | Late favourites | HYPE | yes | 98.9c | $100 | +$1.03 |
@@ -57,10 +64,3 @@ The same bets at bigger sizes, buying only what was really on offer:
 | 31 Dec 19:15 | Favourites from 90c | BRENT | yes | 93.0c | $100 | +$7.00 |
 | 31 Dec 19:00 | Oil to crypto | NEAR | no | 57.0c | $100 | -$102.76 |
 | 31 Dec 19:00 | Oil to crypto | BNB | no | 58.0c | $100 | +$69.30 |
-| 31 Dec 19:00 | Oil to crypto | ZEC | no | 60.0c | $100 | -$102.39 |
-| 31 Dec 19:00 | Oil to crypto | HYPE | no | 65.0c | $91 | +$46.77 |
-| 31 Dec 19:00 | Oil to crypto | DOGE | no | 57.0c | $100 | +$72.24 |
-| 31 Dec 19:00 | Oil to crypto | SOL | no | 58.0c | $100 | -$102.70 |
-| 31 Dec 19:00 | Oil to crypto | XRP | no | 59.0c | $100 | +$66.42 |
-| 31 Dec 19:00 | Oil to crypto | ETH | no | 62.0c | $100 | +$58.52 |
-| 31 Dec 19:00 | Oil to crypto | BTC | no | 60.0c | $100 | -$102.39 |
