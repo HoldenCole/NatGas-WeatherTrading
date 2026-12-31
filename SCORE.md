@@ -1,17 +1,17 @@
-# Paper trading: -$987.78 across all strategies
+# Paper trading: -$918.17 across all strategies
 
-**27 bets placed in the last hour, 431 in total.** Latest: Late favourites, BNB, 23:10 UTC.
+**25 bets placed in the last hour, 437 in total.** Latest: Followers, NATGAS, 23:22 UTC.
 
-Updated 31 December 2026 23:18 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
+Updated 31 December 2026 23:33 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
 
 Favourites, the main strategy, stands at $10,033.56. It only bets when a price reaches 95c five minutes in, so its line can stay flat for hours.
 
 ## Profit and loss
 | | Profit or loss | Bets | Won | Lost |
 |---|---|---|---|---|
-| **Today**, Thu 31 Dec | ▼ -$1,240.04 | 286 | 225 | 61 |
-| **This week**, from Mon 28 Dec | ▼ -$987.78 | 340 | 266 | 74 |
-| **Total**, from Wed 30 Dec | ▼ -$987.78 | 340 | 266 | 74 |
+| **Today**, Thu 31 Dec | ▼ -$1,170.44 | 288 | 227 | 61 |
+| **This week**, from Mon 28 Dec | ▼ -$918.17 | 342 | 268 | 74 |
+| **Total**, from Wed 30 Dec | ▼ -$918.17 | 342 | 268 | 74 |
 
 Days run midnight to midnight, New York time. A bet counts on the day it closes.
 
@@ -26,25 +26,25 @@ Days run midnight to midnight, New York time. A bet counts on the day it closes.
 | Hourly: stocks | +$0.00 | +$8.72 | +$8.72 | +$8.72 |
 | Hourly: oil, gold, temperature | +$0.00 | +$11.28 | +$11.28 | +$11.28 |
 | Oil to crypto | +$875.69 | -$1,123.93 | -$248.24 | -$248.24 |
-| Followers | +$70.71 | -$145.55 | -$74.84 | -$74.84 |
+| Followers | +$70.71 | -$120.21 | -$49.50 | -$49.50 |
 | Carry-over | -$693.98 | +$0.00 | -$693.98 | -$693.98 |
 | Ties | -$25.07 | -$308.96 | -$334.03 | -$334.03 |
 | Opposite: oil to crypto | +$0.00 | +$0.00 | +$0.00 | +$0.00 |
-| Opposite: ties | +$0.00 | -$22.13 | -$22.13 | -$22.13 |
+| Opposite: ties | +$0.00 | +$22.13 | +$22.13 | +$22.13 |
 | Opposite: carry-over | +$0.00 | +$321.99 | +$321.99 | +$321.99 |
 | Opposite: from 90c | +$0.00 | -$62.61 | -$62.61 | -$62.61 |
-| **All** | +$252.27 | -$1,240.04 | -$987.78 | -$987.78 |
+| **All** | +$252.27 | -$1,170.44 | -$918.17 | -$918.17 |
 
 ## Every day so far
 | Day | Profit or loss | Running total | Bets | Lost |
 |---|---|---|---|---|
-| Thu 31 Dec | ▼ -$1,240.04 | -$987.78 | 286 | 61 |
+| Thu 31 Dec | ▼ -$1,170.44 | -$918.17 | 288 | 61 |
 | Wed 30 Dec | ▲ +$252.27 | +$252.27 | 54 | 13 |
 
 ## Every week so far
 | | Profit or loss | Bets | Won | Lost |
 |---|---|---|---|---|
-| 28 Dec to 03 Jan | ▼ -$987.78 | 340 | 266 | 74 |
+| 28 Dec to 03 Jan | ▼ -$918.17 | 342 | 268 | 74 |
 
 ## Trend
 ![Profit across all strategies](data/paper/balance.svg)
@@ -64,11 +64,11 @@ Each has its own $10,000 and $100 bets. With 15 running, some will look good by 
 | Hourly: stocks | +$8.72 | 4 | 0 | 2 | too early |
 | Hourly: oil, gold, temperature | +$11.28 | 13 | 0 | 5 | too early |
 | Oil to crypto | -$248.24 | 70 | 31 | 8 | too early |
-| Followers | -$74.84 | 72 | 22 | 30 | too early |
+| Followers | -$49.50 | 73 | 22 | 31 | too early |
 | Carry-over | -$693.98 | 7 | 7 | 1 | too early |
 | Ties | -$334.03 | 6 | 5 | 4 | too early |
 | Opposite: oil to crypto | +$0.00 | 0 | 0 | 0 | too early |
-| Opposite: ties | -$22.13 | 1 | 1 | 1 | too early |
+| Opposite: ties | +$22.13 | 2 | 1 | 2 | too early |
 | Opposite: carry-over | +$321.99 | 8 | 3 | 3 | too early |
 | Opposite: from 90c | -$62.61 | 3 | 3 | 2 | too early |
 
@@ -79,7 +79,7 @@ Each has its own $10,000 and $100 bets. With 15 running, some will look good by 
 | Losses that would break even | 0.5 |
 | Waiting for a result | 0 |
 | Filled in full | 69% |
-| Hours watched in the last 24 | 8.6 |
+| Hours watched in the last 24 | 8.8 |
 
 The same bets at bigger sizes, buying only what was really on offer:
 
@@ -93,6 +93,8 @@ The same bets at bigger sizes, buying only what was really on offer:
 ## Last 20 bets, all strategies
 | Closed (UTC) | Strategy | Market | Side | Price | Bet | Result |
 |---|---|---|---|---|---|---|
+| 31 Dec 23:30 | Opposite: ties | BRENT | no | 54.0c | $54 | +$44.26 |
+| 31 Dec 23:30 | Followers | NATGAS | yes | 53.0c | $30 | +$25.34 |
 | 31 Dec 23:15 | Opposite: from 90c | BTC | yes | 5.7c | $57 | -$60.77 |
 | 31 Dec 23:15 | Opposite: carry-over | ZEC | no | 41.0c | $100 | +$139.25 |
 | 31 Dec 23:15 | Opposite: carry-over | HYPE | no | 65.0c | $99 | +$51.11 |
@@ -111,5 +113,3 @@ The same bets at bigger sizes, buying only what was really on offer:
 | 31 Dec 23:00 | Followers | DOGE | yes | 76.0c | $100 | -$101.24 |
 | 31 Dec 23:00 | Hourly: oil, gold, temperature | MIAMI TEMP | no | 98.0c | $100 | +$1.90 |
 | 31 Dec 23:00 | Hourly: crypto | SOL | yes | 97.0c | $39 | +$1.11 |
-| 31 Dec 23:00 | Hourly: crypto | BTC | no | 98.0c | $100 | +$1.90 |
-| 31 Dec 23:00 | Late favourites | HYPE | no | 95.6c | $99 | +$4.27 |
