@@ -1,6 +1,6 @@
 # Paper portfolio: $10,030.68
 
-Updated 31 December 2026 17:48 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
+Updated 31 December 2026 18:03 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
 
 ![Favourites paper balance](data/paper/balance.svg)
 
@@ -13,13 +13,13 @@ Each has its own $10,000 and $100 bets. With eleven running, some will look good
 |---|---|---|---|---|---|---|
 | Favourites | +$30.68 | +$30.68 | 15 | 0 | 5 | too early |
 | Favourites from 90c | -$65.80 | -$65.80 | 10 | 1 | 4 | too early |
-| Late favourites | +$48.39 | +$48.39 | 30 | 0 | 6 | too early |
+| Late favourites | +$62.51 | +$62.51 | 36 | 0 | 7 | too early |
 | Favourites with exits | +$2.88 | +$2.88 | 1 | 0 | 1 | too early |
-| Hourly: crypto | +$7.45 | +$7.45 | 3 | 0 | 1 | too early |
-| Hourly: stocks | +$5.76 | +$5.76 | 2 | 0 | 1 | too early |
-| Hourly: oil, gold, temperature | +$3.08 | +$3.08 | 3 | 0 | 1 | too early |
+| Hourly: crypto | +$12.27 | +$12.27 | 5 | 0 | 2 | too early |
+| Hourly: stocks | +$8.72 | +$8.72 | 4 | 0 | 2 | too early |
+| Hourly: oil, gold, temperature | +$6.37 | +$6.37 | 5 | 0 | 2 | too early |
 | Oil to crypto | +$471.69 | +$471.69 | 34 | 10 | 4 | too early |
-| Followers | +$24.08 | +$24.08 | 23 | 6 | 10 | too early |
+| Followers | +$112.31 | +$112.31 | 28 | 6 | 11 | too early |
 | Carry-over | -$693.98 | -$693.98 | 7 | 7 | 1 | too early |
 | Ties | -$334.03 | -$334.03 | 6 | 5 | 4 | too early |
 
@@ -30,7 +30,7 @@ Each has its own $10,000 and $100 bets. With eleven running, some will look good
 | Losses that would break even | 0.4 |
 | Waiting for a result | 0 |
 | Filled in full | 67% |
-| Hours watched in the last 24 | 3.4 |
+| Hours watched in the last 24 | 3.6 |
 
 The same bets at bigger sizes, buying only what was really on offer:
 
@@ -44,23 +44,23 @@ The same bets at bigger sizes, buying only what was really on offer:
 ## Last 20 bets, all strategies
 | Closed (UTC) | Strategy | Market | Side | Price | Bet | Result |
 |---|---|---|---|---|---|---|
+| 31 Dec 18:00 | Followers | NATGAS | yes | 95.0c | $100 | +$4.90 |
+| 31 Dec 18:00 | Followers | COPPER | yes | 81.0c | $100 | +$22.04 |
+| 31 Dec 18:00 | Followers | NEAR | yes | 83.0c | $62 | +$12.00 |
+| 31 Dec 18:00 | Followers | HYPE | yes | 65.0c | $1 | +$0.33 |
+| 31 Dec 18:00 | Followers | XRP | yes | 66.0c | $100 | +$48.96 |
+| 31 Dec 18:00 | Hourly: stocks | NASDAQ | no | 97.0c | $100 | +$2.88 |
+| 31 Dec 18:00 | Hourly: stocks | S&P 500 | yes | 97.0c | $3 | +$0.08 |
+| 31 Dec 18:00 | Hourly: oil, gold, temperature | GOLD | yes | 97.0c | $100 | +$2.88 |
+| 31 Dec 18:00 | Hourly: oil, gold, temperature | WTI | no | 97.0c | $15 | +$0.41 |
+| 31 Dec 18:00 | Hourly: crypto | SOL | yes | 99.0c | $100 | +$0.94 |
+| 31 Dec 18:00 | Hourly: crypto | ETH | no | 96.0c | $100 | +$3.88 |
+| 31 Dec 18:00 | Late favourites | NATGAS | yes | 98.0c | $100 | +$1.90 |
+| 31 Dec 18:00 | Late favourites | NEAR | yes | 95.6c | $99 | +$4.27 |
+| 31 Dec 18:00 | Late favourites | BNB | no | 96.8c | $6 | +$0.17 |
+| 31 Dec 18:00 | Late favourites | SOL | no | 95.8c | $100 | +$4.07 |
+| 31 Dec 18:00 | Late favourites | ETH | no | 96.9c | $100 | +$2.97 |
+| 31 Dec 18:00 | Late favourites | BTC | no | 99.2c | $99 | +$0.74 |
 | 31 Dec 17:45 | Late favourites | PLATINUM | no | 99.0c | $100 | +$0.94 |
 | 31 Dec 17:45 | Favourites from 90c | PLATINUM | no | 92.0c | $49 | +$3.96 |
 | 31 Dec 17:45 | Favourites from 90c | COPPER | no | 93.0c | $31 | +$2.15 |
-| 31 Dec 17:45 | Favourites from 90c | ZEC | no | 90.3c | $99 | +$9.99 |
-| 31 Dec 17:30 | Late favourites | COPPER | no | 97.0c | $100 | +$2.88 |
-| 31 Dec 17:30 | Late favourites | BNB | yes | 98.5c | $99 | +$1.41 |
-| 31 Dec 17:30 | Late favourites | ZEC | yes | 98.4c | $99 | +$1.50 |
-| 31 Dec 17:30 | Late favourites | SOL | yes | 95.8c | $100 | +$4.07 |
-| 31 Dec 17:30 | Favourites from 90c | SILVER | no | 91.4c | $18 | +$1.60 |
-| 31 Dec 17:15 | Late favourites | COPPER | yes | 99.0c | $100 | +$0.94 |
-| 31 Dec 17:15 | Late favourites | SILVER | yes | 95.6c | $1 | +$0.03 |
-| 31 Dec 17:15 | Late favourites | HYPE | no | 96.1c | $100 | +$3.78 |
-| 31 Dec 16:00 | Hourly: stocks | NASDAQ | no | 97.0c | $100 | +$2.88 |
-| 31 Dec 16:00 | Hourly: stocks | S&P 500 | yes | 97.0c | $100 | +$2.88 |
-| 31 Dec 16:00 | Hourly: oil, gold, temperature | MIAMI TEMP | yes | 99.0c | $100 | +$0.94 |
-| 31 Dec 16:00 | Hourly: oil, gold, temperature | GOLD | yes | 98.0c | $100 | +$1.90 |
-| 31 Dec 16:00 | Hourly: oil, gold, temperature | WTI | yes | 98.0c | $13 | +$0.24 |
-| 31 Dec 16:00 | Hourly: crypto | XRP | no | 99.0c | $95 | +$0.89 |
-| 31 Dec 16:00 | Hourly: crypto | ETH | yes | 96.0c | $69 | +$2.68 |
-| 31 Dec 16:00 | Hourly: crypto | BTC | no | 96.0c | $100 | +$3.88 |
