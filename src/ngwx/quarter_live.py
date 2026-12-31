@@ -14,7 +14,8 @@ import pandas as pd
 
 from .config import ROOT
 from .quarter import API, SERIES
-from .quarter_eval import REPORTS, RULES, summary
+from .quarter import fee, with_exit
+from .quarter_eval import REPORTS, RULES, daily_limit, summary
 
 LIVE = ROOT / "data" / "paper"
 SIDE_COLS = ["yes_bid_dollars", "yes_ask_dollars", "yes_bid_size_fp", "yes_ask_size_fp"]
@@ -56,7 +57,7 @@ def decide(snap: pd.DataFrame, minute: int, frozen: dict) -> pd.DataFrame:
     d = snap.rename(columns={"bid": f"bid{minute}", "ask": f"ask{minute}"})
     out = []
     for name, f in frozen.items():
-        p = f["params"]
+        p = {k: v for k, v in f["params"].items() if k != "exits"}
         if p.get("minute", 1) != minute:
             continue
         t = RULES[name](d, **p).drop(columns=["pnl"]).merge(snap[["ticker", "seen", "bid_size", "ask_size"]], on="ticker")
@@ -108,7 +109,17 @@ def run(minutes: float) -> None:
         print(now, minute, len(snap), "markets", len(orders), "paper orders", round((snap["seen"].iloc[0] - now).total_seconds(), 1), "s late", flush=True)
 
 
+def wide_quotes() -> pd.DataFrame:
+    """The recorded minute quotes as bid1..ask14, one row per contract."""
+    q = pd.concat([pd.read_csv(f) for f in sorted(LIVE.glob("quotes_*.csv"))]).drop_duplicates(["ticker", "minute"])
+    w = q.pivot(index="ticker", columns="minute", values=["bid", "ask"])
+    w.columns = [f"{side}{m}" for side, m in w.columns]
+    return w.reindex(columns=[f"{side}{m}" for side in ("bid", "ask") for m in range(1, 15)]).reset_index()
+
+
 def score() -> pd.DataFrame:
+    """Entries come from the ledger, exits from the quotes recorded each minute, results from Kalshi."""
+    frozen = json.loads((REPORTS / "frozen_quarter.json").read_text())
     led = pd.read_csv(LIVE / "ledger.csv", parse_dates=["entry", "exit", "seen"])
     results = {}
     tickers = sorted(led["ticker"].unique())
@@ -117,13 +128,16 @@ def score() -> pd.DataFrame:
         results |= {m["ticker"]: m["result"] for m in (body or {}).get("markets", []) if m.get("result") in ("yes", "no")}
     led["result"] = led["ticker"].map(results)
     done = led[led["result"].notna() & (led["contracts"] > 0)].copy()
-    fee = -(-(7 * done["contracts"] * done["cost"] * (1 - done["cost"])).round(6) // 1) / 100
-    done["pnl"] = done["contracts"] * ((done["side"] == done["result"]).astype(int) - done["cost"]) - fee
-    done.to_csv(LIVE / "settled.csv", index=False)
-    print(len(led), "paper orders,", len(done), "settled and filled")
+    done["pnl"] = done["contracts"] * ((done["side"] == done["result"]).astype(int) - done["cost"]) - fee(done["contracts"], done["cost"])
+    quotes, parts = wide_quotes(), []
     for name, t in done.groupby("rule"):
-        print(name, summary(t))
-    return done
+        t = daily_limit(with_exit(t.reset_index(drop=True), quotes, frozen[name]["params"]["exits"]))
+        parts.append(t)
+        print(name, summary(t), "average cost $", round((t["contracts"] * t["cost"]).mean(), 1))
+    print(len(led), "paper orders,", len(done), "settled and filled")
+    out = pd.concat(parts)
+    out.to_csv(LIVE / "settled.csv", index=False)
+    return out
 
 
 if __name__ == "__main__":

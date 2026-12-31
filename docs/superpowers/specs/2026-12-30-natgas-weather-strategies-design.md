@@ -166,3 +166,16 @@ result. Pass: tuning t of 2, luck at most 2.5% (signs of each 15-minute slot fli
 versions), held-back profit with t of at least 1. A pass earns live paper trading only.
 Known limits: quotes do not show how many contracts were available, and a real order arrives a little later than the
 minute's close. Results are therefore also shown with a one-minute delay, which is not part of the pass rule.
+
+### Revision 3a: bet size and exits (2026-12-31, the user's rules; written before any 15-minute result was seen)
+- Bets are $100 instead of $50, with no fixed contract cap (1,000 at most). How much was really on offer is only
+  known live, so the paper trader limits fills to it.
+- Every version of 10a-10d is run with four exit plans: hold to settlement; or stop at -30% ($30 on $100) with a
+  profit target of +30%, +50% or +100%. The version counts become 72, 24, 72 and 24, and the luck test covers them all.
+- Exits are checked at the end of each minute and sell at the bid actually quoted then, with a second taker fee. Prices
+  can jump past a stop, so a $100 bet can lose more than $30, and all of it if there is no bid.
+- Daily limit: after $300 of losses in a UTC day, no new trades until the next day. It is applied to the held-back days
+  and to paper trading, not to tuning.
+- Scaling, paper or real: 1% of the account per bet, at least $100, stepping up only after 200 paper trades at the
+  current size with a profit and t of at least 1; the stop stays 30% of the bet and never more than $300 (a $1,000 bet).
+The pass rule does not change.

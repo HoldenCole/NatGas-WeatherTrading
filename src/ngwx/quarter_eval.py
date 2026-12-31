@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from .config import ROOT
-from .quarter import SERIES, carry_over, favourite, leader, load_quarters, ties
+from .quarter import EXITS, SERIES, carry_over, favourite, leader, load_quarters, ties, with_exit
 
 REPORTS = ROOT / "reports"
 SPAN = ("2026-11-26", "2026-12-30")
@@ -24,6 +24,27 @@ GRIDS = {
     "leader": [dict(minute=m, gap=g, direction=d) for m, g, d in itertools.product([3, 7, 11], [0.10, 0.20, 0.30], [1, -1])],
     "ties": [dict(minute=m, width=w) for m, w in itertools.product([1, 5, 13], [0.10, 0.20])],
 }
+GRIDS = {name: [{**p, "exits": e} for p in g for e in EXITS] for name, g in GRIDS.items()}
+DAILY_LIMIT = 300.0
+
+
+def trades(name: str, df: pd.DataFrame, p: dict, delay: int = 0) -> pd.DataFrame:
+    p = dict(p)
+    plan = p.pop("exits")
+    return with_exit(RULES[name](df, **p, delay=delay), df, plan)
+
+
+def daily_limit(t: pd.DataFrame) -> pd.DataFrame:
+    """Drop trades entered after that UTC day's settled or sold trades have lost the daily limit."""
+    ended = t["exit"] - pd.to_timedelta(15 - t["sold"], unit="min")
+    keep = pd.Series(True, index=t.index)
+    for _, g in t.groupby(t["entry"].dt.floor("D")):
+        for now, slot in g.sort_values("entry").groupby("entry"):
+            before = g.index[(ended[g.index] <= now) & keep[g.index]]
+            if t.loc[before, "pnl"].sum() <= -DAILY_LIMIT:
+                keep[g.index[g["entry"] >= now]] = False
+                break
+    return t[keep]
 
 
 def split(df: pd.DataFrame, held_back: bool) -> pd.DataFrame:
@@ -58,14 +79,14 @@ def tune(names) -> None:
     path = REPORTS / "frozen_quarter.json"
     frozen = json.loads(path.read_text()) if path.exists() else {}
     for name in names:
-        sets = [RULES[name](df, **p) for p in GRIDS[name]]
+        sets = [trades(name, df, p) for p in GRIDS[name]]
         g = pd.DataFrame([{**p, **summary(t)} for p, t in zip(GRIDS[name], sets) if len(t) >= MIN_TRADES])
         keep = [(p, t) for p, t in zip(GRIDS[name], sets) if len(t) >= MIN_TRADES]
         g.to_csv(REPORTS / f"tuning_quarter_{name}.csv", index=False)
         p, t = keep[int(g["t"].idxmax())]
         frozen[name] = {"params": p, "tuning": summary(t), "luck": round(luck([k[1] for k in keep], summary(t)["t"]), 4),
-                        "one_minute_late": summary(RULES[name](df, **p, delay=1))}
-        print(f"\n{name}: {frozen[name]}\n{g.sort_values('t', ascending=False).to_string(index=False)}", flush=True)
+                        "one_minute_late": summary(trades(name, df, p, 1))}
+        print(f"\n{name}: {frozen[name]}\n{g.sort_values('t', ascending=False).head(12).to_string(index=False)}", flush=True)
     path.write_text(json.dumps(frozen, indent=2, default=float) + "\n")
 
 
@@ -76,9 +97,9 @@ def holdout(names) -> None:
     results = json.loads(path.read_text()) if path.exists() else {}
     for name in names:
         fz = frozen[name]
-        s = summary(RULES[name](df, **fz["params"]))
+        s = summary(daily_limit(trades(name, df, fz["params"])))
         ok = fz["tuning"]["t"] >= 2 and fz["luck"] <= 0.10 / IDEAS and s["pnl"] > 0 and s["t"] >= 1
-        results[name] = {**fz, "holdout": s, "holdout_one_minute_late": summary(RULES[name](df, **fz["params"], delay=1)),
+        results[name] = {**fz, "holdout": s, "holdout_no_daily_limit": summary(trades(name, df, fz["params"])), "holdout_one_minute_late": summary(daily_limit(trades(name, df, fz["params"], 1))),
                          "verdict": "live paper trade" if ok else "drop"}
         print(name, json.dumps(results[name], default=float))
     path.write_text(json.dumps(results, indent=2, default=float) + "\n")

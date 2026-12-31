@@ -11,7 +11,6 @@ import pandas as pd
 
 from .config import RAW
 from .http import get
-from .steady import MAX_CONTRACTS
 
 API = "https://api.elections.kalshi.com/trade-api/v2"
 SERIES = ["BTC", "ETH", "XRP", "SOL", "DOGE", "HYPE", "ZEC", "BNB", "NEAR", "GOLD", "SILVER", "COPPER", "PLATINUM",
@@ -19,10 +18,12 @@ SERIES = ["BTC", "ETH", "XRP", "SOL", "DOGE", "HYPE", "ZEC", "BNB", "NEAR", "GOL
 LEADER = {**{c: "BTC" for c in SERIES[1:9]}, **{m: "GOLD" for m in SERIES[10:14]}, "BRENT": "WTI", "NATGAS": "WTI",
           "GBPUSD": "EURUSD"}
 CENT_ROUNDED = ("WTI", "BRENT", "SILVER")
-STAKE = 50.0
+STAKE = 100.0
+MAX_CONTRACTS = 1000
 PACE = 0.35
 DIR = RAW / "quarter"
 COLS = ["entry", "exit", "asset", "ticker", "side", "contracts", "cost", "pnl"]
+EXITS = {"hold": None, "30/30": (0.30, 0.30), "50/30": (0.50, 0.30), "100/30": (1.00, 0.30)}      # (target, stop)
 
 
 def epoch(day) -> int:
@@ -93,18 +94,43 @@ def prepare(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def fee(n, price):
+    return np.ceil(np.round(7 * n * price * (1 - price), 6)) / 100
+
+
 def buy(df: pd.DataFrame, yes: pd.Series, minute: int, delay: int = 0) -> pd.DataFrame:
-    """Buy Yes where `yes` is true, else No, for each row, at the ask at the end of `minute` plus `delay`."""
+    """Buy Yes where `yes` is true, else No, for each row, at the ask at the end of `minute` plus `delay`,
+    and hold to settlement."""
     bid, ask = df[f"bid{minute + delay}"], df[f"ask{minute + delay}"]
     cost = np.where(yes, ask, 1 - bid)
     ok = (bid > 0) & (ask < 1) & (bid < ask) & (cost > 0) & (cost < 1)
     d, cost, yes = df[ok], cost[ok], np.asarray(yes)[ok]
     n = np.minimum(np.floor(STAKE / cost), MAX_CONTRACTS)
-    fee = np.ceil(np.round(7 * n * cost * (1 - cost), 6)) / 100
     won = np.where(yes, d["won"], 1 - d["won"])
     return pd.DataFrame({"entry": d["close"] - pd.Timedelta(minutes=15 - minute - delay), "exit": d["close"],
                          "asset": d["asset"], "ticker": d["ticker"], "side": np.where(yes, "yes", "no"), "contracts": n,
-                         "cost": cost, "pnl": n * (won - cost) - fee}, columns=COLS).reset_index(drop=True)
+                         "cost": cost, "pnl": n * (won - cost) - fee(n, cost)}, columns=COLS).reset_index(drop=True)
+
+
+def with_exit(t: pd.DataFrame, df: pd.DataFrame, plan: str) -> pd.DataFrame:
+    """Sell at the first minute-end bid that is at the profit target or the stop; otherwise hold to settlement.
+    `sold` is the minute of sale, 15 when held. `exit` stays the contract's close, which groups results."""
+    t = t.assign(sold=15)
+    if EXITS[plan] is None or t.empty:
+        return t
+    target, stop = EXITS[plan]
+    q = df.set_index("ticker").loc[t["ticker"]]
+    n, cost = t["contracts"].to_numpy(), t["cost"].to_numpy()
+    is_yes = (t["side"] == "yes").to_numpy()
+    entered = 15 - ((t["exit"] - t["entry"]).dt.total_seconds() / 60).round().astype(int).to_numpy()
+    pnl, sold, live = t["pnl"].to_numpy().copy(), t["sold"].to_numpy().copy(), np.ones(len(t), bool)
+    for m in range(int(entered.min()) + 1, 15):
+        price = np.where(is_yes, q[f"bid{m}"], 1 - q[f"ask{m}"])
+        gain = price / cost - 1
+        hit = live & (m > entered) & (price > 0) & ((gain >= target - 1e-9) | (gain <= -stop + 1e-9))
+        pnl[hit] = (n * (price - cost) - fee(n, cost) - fee(n, np.clip(price, 0, 1)))[hit]
+        sold[hit], live = m, live & ~hit
+    return t.assign(pnl=pnl, sold=sold)
 
 
 def mid(df: pd.DataFrame, minute: int) -> pd.Series:

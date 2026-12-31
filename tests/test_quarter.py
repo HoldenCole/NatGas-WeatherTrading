@@ -14,9 +14,9 @@ def table(**over):
 def test_buy_pays_ask_or_one_minus_bid_plus_fee():
     t = buy(table(), pd.Series([True, False, True]), 5)
     assert np.allclose(t["cost"], [0.92, 0.40, 0.51])
-    n = 54
+    n = 108
     assert np.isclose(t.loc[0, "pnl"], n * 0.08 - np.ceil(7 * n * 0.92 * 0.08) / 100)
-    assert np.isclose(t.loc[1, "pnl"], -125 * 0.40 - np.ceil(7 * 125 * 0.24) / 100)
+    assert np.isclose(t.loc[1, "pnl"], -250 * 0.40 - np.ceil(7 * 250 * 0.24) / 100)
     assert t.loc[0, "entry"] == pd.Timestamp("2026-12-01 00:05", tz="UTC")
 
 
@@ -59,8 +59,33 @@ def test_paper_orders_match_the_backtest_and_respect_what_is_on_offer():
     assert ticker_for("NATGAS", pd.Timestamp("2026-12-31 00:15", tz="UTC")) == "KXNATGAS15M-26DEC301915-15"
     d = table()
     snap = d[["asset", "ticker", "close", "won", "prev_move"]].assign(bid=d["bid5"], ask=d["ask5"], bid_size=500.0, ask_size=7.0, seen=pd.Timestamp.now("UTC"))
-    rule = {"favourite": {"params": {"minute": 5, "level": 0.9, "side": "favourite"}}}
+    rule = {"favourite": {"params": {"minute": 5, "level": 0.9, "side": "favourite", "exits": "50/30"}}}
     t = decide(snap, 5, rule)
     b = favourite(d, 5, 0.9, "favourite")
     assert t["wanted"].tolist() == b["contracts"].tolist() and t["contracts"].tolist() == [7] and "pnl" not in t
     assert decide(snap, 6, rule).empty
+
+
+def test_exits_sell_at_the_quoted_bid_and_pay_a_second_fee():
+    from ngwx.quarter import fee, with_exit
+    d = table().iloc[[1]]                                              # ETH, bid 0.60, ask 0.62, Yes wins
+    t = buy(d, pd.Series([True], index=d.index), 5)
+    n = 161
+    assert with_exit(t, d, "30/30")["sold"].tolist() == [15]           # never moves enough: held, pays 1
+    up = d.assign(bid7=0.84, ask7=0.86)
+    x = with_exit(t, up, "30/30").iloc[0]
+    assert x["sold"] == 7 and np.isclose(x["pnl"], n * 0.22 - fee(n, 0.62) - fee(n, 0.84))
+    gap = d.assign(bid6=0.10, ask6=0.15, bid7=0.84)                    # jumps far past the stop
+    x = with_exit(t, gap, "50/30").iloc[0]
+    assert x["sold"] == 6 and x["pnl"] < -80
+    none = d.assign(bid6=0.0, ask6=0.05)                               # no bid: nobody to sell to
+    assert with_exit(t, none, "50/30")["sold"].tolist() == [15]
+
+
+def test_daily_limit_stops_new_trades_only_after_losses_are_known():
+    from ngwx.quarter_eval import daily_limit
+    at = lambda s: pd.Timestamp("2026-12-01 " + s, tz="UTC")
+    t = pd.DataFrame({"entry": [at("00:05"), at("00:06"), at("00:20"), at("23:50"), pd.Timestamp("2026-12-02 00:05", tz="UTC")],
+                      "exit": [at("00:15"), at("00:15"), at("00:30"), pd.Timestamp("2026-12-02", tz="UTC"), pd.Timestamp("2026-12-02 00:15", tz="UTC")],
+                      "sold": 15, "pnl": [-310.0, -50.0, 5.0, 5.0, 5.0]})
+    assert daily_limit(t).index.tolist() == [0, 1, 4]
