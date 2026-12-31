@@ -89,3 +89,9 @@ def test_daily_limit_stops_new_trades_only_after_losses_are_known():
                       "exit": [at("00:15"), at("00:15"), at("00:30"), pd.Timestamp("2026-12-02", tz="UTC"), pd.Timestamp("2026-12-02 00:15", tz="UTC")],
                       "sold": 15, "pnl": [-310.0, -50.0, 5.0, 5.0, 5.0]})
     assert daily_limit(t).index.tolist() == [0, 1, 4]
+
+
+def test_oil_to_crypto_uses_oils_last_move():
+    from ngwx.quarter import oil_to_crypto
+    t = oil_to_crypto(table(), 1)
+    assert t[["ticker", "side"]].values.tolist() == [["BTC", "yes"], ["ETH", "yes"]] and oil_to_crypto(table(), 3).empty

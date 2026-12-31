@@ -10,18 +10,19 @@ import numpy as np
 import pandas as pd
 
 from .config import ROOT
-from .quarter import EXITS, SERIES, carry_over, favourite, leader, load_quarters, ties, with_exit
+from .quarter import EXITS, SERIES, carry_over, favourite, leader, load_quarters, oil_to_crypto, ties, with_exit
 
 REPORTS = ROOT / "reports"
 SPAN = ("2026-11-26", "2026-12-30")
 HOLDOUT = pd.Timestamp("2026-12-18", tz="UTC")
 MIN_TRADES = 200
-IDEAS = 4
-RULES = {"favourite": favourite, "carry_over": carry_over, "leader": leader, "ties": ties}
+IDEAS = 5
+RULES = {"favourite": favourite, "carry_over": carry_over, "leader": leader, "ties": ties, "oil_to_crypto": oil_to_crypto}
 GRIDS = {
     "favourite": [dict(minute=m, level=v, side=s) for m, v, s in itertools.product([5, 10, 13], [0.80, 0.90, 0.95], ["favourite", "longshot"])],
     "carry_over": [dict(threshold=t, direction=d) for t, d in itertools.product([0, 1, 2], [1, -1])],
     "leader": [dict(minute=m, gap=g, direction=d) for m, g, d in itertools.product([3, 7, 11], [0.10, 0.20, 0.30], [1, -1])],
+    "oil_to_crypto": [dict(threshold=t) for t in (0, 1, 2)],
     "ties": [dict(minute=m, width=w) for m, w in itertools.product([1, 5, 13], [0.10, 0.20])],
 }
 GRIDS = {name: [{**p, "exits": e} for p in g for e in EXITS] for name, g in GRIDS.items()}

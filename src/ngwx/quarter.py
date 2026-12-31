@@ -164,5 +164,13 @@ def ties(df, minute, width, delay=0):
     return buy(d, pd.Series(True, index=d.index), minute, delay)
 
 
+def oil_to_crypto(df, threshold, delay=0):
+    oil = df[df["asset"] == "WTI"].set_index("close")["prev_move"]
+    d = df[df["asset"].isin(SERIES[:9])]
+    move = d["close"].map(oil)
+    d = d[move.abs().ge(threshold) & (move != 0)]
+    return buy(d, move[d.index] > 0, 1, delay)
+
+
 if __name__ == "__main__":
     download(*sys.argv[2:4])

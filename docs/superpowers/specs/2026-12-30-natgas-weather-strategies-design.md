@@ -179,3 +179,15 @@ minute's close. Results are therefore also shown with a one-minute delay, which 
 - Scaling, paper or real: 1% of the account per bet, at least $100, stepping up only after 200 paper trades at the
   current size with a profit and t of at least 1; the stop stays 30% of the bet and never more than $300 (a $1,000 bet).
 The pass rule does not change.
+
+Tuning results, 10a-10d (26 November to 17 December): carry-over t -0.1, leader t 0.2, ties t 0.1: dropped. Favourite
+(minute 5, 95c or more, held to settlement): +$1,221 in 821 trades, t 3.03, luck 2.9%. That misses the 2.5% limit, so it
+does not pass, whatever the held-back days show. It is scored on them once for information and followed on live paper,
+because the user asked for live testing and that costs nothing.
+
+| # | Idea | Reason it could work | Grid |
+|---|---|---|---|
+| 10e | "Oil to crypto": buy the next crypto contract in the direction of WTI's last 15-minute move | seen in the tuning days' link table (rank correlation 0.06-0.10 with all nine coins' next move; no other market had this); both react to macro news, oil perhaps first | last WTI move at least 0/1/2 usual moves; the four exit plans: 12 versions |
+
+Written before any trade result for it. It was picked from a table of 400 links, so tuning flatters it and the held-back
+days are the real test. Same rules; luck limit now 2% (five ideas). Trades at the close of minute 1.
