@@ -143,3 +143,26 @@ prices were more accurate at all three times (mean squared error 0.038/0.036/0.0
 Not scored from July 2026. Two input mistakes (forecast start, peak-wind notes) were fixed before any price was scored.
 
 The search on past Kalshi prices ends here, as registered: nine ideas, none passed.
+
+## Revision 3: 15-minute contracts (2026-12-31, at the user's request; written before any outcome was seen)
+Kalshi lists "is the price at least where it was 15 minutes ago" contracts around the clock. This is a new market, so
+its ideas are counted separately (10a-10d, four ideas). Twenty series with over $50M traded to date: BTC, ETH, XRP,
+SOL, DOGE, HYPE, ZEC, BNB, NEAR; gold, silver, copper, platinum, palladium; WTI, Brent, natural gas; EURUSD, USDJPY,
+GBPUSD. Minute quotes from 26 November 2026. **Tuning: to 17 December. Held back: 18 to 30 December. After that, live
+paper trading on contracts that did not exist when the rules were written.**
+
+| # | Idea | Reason it could work | Grid |
+|---|---|---|---|
+| 10a | "Favourite": buy the favourite, or the longshot, at a set minute | small traders tend to overpay for longshots | minute 5/10/13; favourite at 80/90/95c or more; favourite or longshot: 18 versions |
+| 10b | "Carry-over": trade the next contract in or against the direction of the last 15 minutes | moves may persist or bounce, and new contracts open near 50c | last move at least 0/1/2 usual moves; follow or fade: 6 versions |
+| 10c | "Leader": when a leader's contract has moved further than a follower's, buy the follower that way | related markets may catch up late | minute 3/7/11; gap 10/20/30c; follow or fade: 18 versions |
+| 10d | "Ties": buy Yes in markets rounded to a cent | an unchanged price pays Yes, and coarse rounding makes that common | WTI, Brent, silver; minute 1/5/13; price within 10c or 20c of 50c: 6 versions |
+
+Leaders: BTC for other crypto; gold for other metals; WTI for Brent and natural gas; EURUSD for GBPUSD.
+Trades: $50 each, at most 200 contracts, bought at the asking price at the close of the decision minute, taker fee paid,
+held to settlement. 10b trades at the close of minute 1. A "usual move" is that series' average absolute move over the
+previous 96 contracts. Best version by t with at least 200 trades; t counts all trades in the same 15 minutes as one
+result. Pass: tuning t of 2, luck at most 2.5% (signs of each 15-minute slot flipped at random, 1,000 times, best of all
+versions), held-back profit with t of at least 1. A pass earns live paper trading only.
+Known limits: quotes do not show how many contracts were available, and a real order arrives a little later than the
+minute's close. Results are therefore also shown with a one-minute delay, which is not part of the pass rule.
