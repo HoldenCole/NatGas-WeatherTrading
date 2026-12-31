@@ -1,8 +1,8 @@
 # Paper trading: -$661.00 across all strategies
 
-**48 bets placed in the last hour, 412 in total.** Latest: Late favourites, NEAR, 22:25 UTC.
+**43 bets placed in the last hour, 412 in total.** Latest: Late favourites, NEAR, 22:25 UTC.
 
-Updated 31 December 2026 22:33 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
+Updated 31 December 2026 22:48 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
 
 Favourites, the main strategy, stands at $10,033.56. It only bets when a price reaches 95c five minutes in, so its line can stay flat for hours.
 
@@ -79,7 +79,7 @@ Each has its own $10,000 and $100 bets. With 15 running, some will look good by 
 | Losses that would break even | 0.5 |
 | Waiting for a result | 0 |
 | Filled in full | 69% |
-| Hours watched in the last 24 | 7.9 |
+| Hours watched in the last 24 | 8.1 |
 
 The same bets at bigger sizes, buying only what was really on offer:
 
