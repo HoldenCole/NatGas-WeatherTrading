@@ -117,6 +117,23 @@ def wide_quotes() -> pd.DataFrame:
     return w.reindex(columns=[f"{side}{m}" for side in ("bid", "ask") for m in range(1, 15)]).reset_index()
 
 
+SIZES = (100, 250, 500, 1000)
+
+
+def by_size(led: pd.DataFrame, quotes: pd.DataFrame) -> pd.DataFrame:
+    """The same settled bets at bigger sizes, buying only what was on offer at the asking price. No daily limit."""
+    q = quotes.drop_duplicates(["ticker", "minute"])[["ticker", "minute", "bid_size", "ask_size"]]
+    t = led.merge(q, on=["ticker", "minute"])
+    offered = t["ask_size"].where(t["side"] == "yes", t["bid_size"]) // 1
+    won = (t["side"] == t["result"]).astype(int)
+    rows = []
+    for size in SIZES:
+        n = (size / t["cost"] // 1).clip(upper=offered)
+        rows.append({"bet": size, "bets": len(t), "fully_filled": round((offered >= size / t["cost"] // 1).mean(), 2),
+                     "average_filled": round((n * t["cost"]).mean()), "profit": round((n * (won - t["cost"]) - fee(n, t["cost"])).sum(), 2)})
+    return pd.DataFrame(rows)
+
+
 def score() -> pd.DataFrame:
     """Entries come from the ledger, exits from the quotes recorded each minute, results from Kalshi."""
     frozen = json.loads((REPORTS / "frozen_quarter.json").read_text())
@@ -139,6 +156,10 @@ def score() -> pd.DataFrame:
               f"score {summary(t)['t']}; {(w['contracts'] >= w['wanted']).mean():.0%} of {len(w)} orders fully filled, "
               f"${(w['contracts'] * w['cost']).sum():,.0f} of ${(w['wanted'] * w['cost']).sum():,.0f} wanted")
     print(len(led), "paper orders,", len(done), "settled and filled")
+    fav = done[done["rule"] == "favourite"]
+    if len(fav):
+        raw = pd.concat([pd.read_csv(f) for f in sorted(LIVE.glob("quotes_*.csv"))])
+        print("favourite at bigger sizes, only what was on offer:\n" + by_size(fav, raw).to_string(index=False))
     out = pd.concat(parts)
     out.to_csv(LIVE / "settled.csv", index=False)
     return out

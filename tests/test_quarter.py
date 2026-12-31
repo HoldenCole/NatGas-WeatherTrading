@@ -109,3 +109,11 @@ def test_paper_score_counts_each_bet_once_and_reports_fills(tmp_path, monkeypatc
     t = live.score()
     assert len(t) == 1 and np.isclose(t["pnl"].iloc[0], 50 * 0.03 - np.ceil(7 * 50 * 0.97 * 0.03) / 100)
     assert "0% of 3 orders fully filled" in capsys.readouterr().out
+
+
+def test_bigger_sizes_are_limited_by_what_was_on_offer():
+    from ngwx.quarter_live import by_size
+    led = pd.DataFrame({"ticker": ["A"], "minute": [5], "side": ["no"], "result": ["no"], "cost": [0.96]})
+    q = pd.DataFrame({"ticker": ["A"], "minute": [5], "bid_size": [300.0], "ask_size": [9.0]})
+    t = by_size(led, q).set_index("bet")
+    assert t["fully_filled"].tolist() == [1, 1, 0, 0] and t.loc[1000, "average_filled"] == 288
