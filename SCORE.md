@@ -1,17 +1,17 @@
-# Paper trading: -$918.17 across all strategies
+# Paper trading: -$1,122.95 across all strategies
 
-**25 bets placed in the last hour, 437 in total.** Latest: Followers, NATGAS, 23:22 UTC.
+**29 bets placed in the last hour, 441 in total.** Latest: Opposite: ties, BRENT, 23:35 UTC.
 
-Updated 31 December 2026 23:33 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
+Updated 31 December 2026 23:48 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
 
 Favourites, the main strategy, stands at $10,033.56. It only bets when a price reaches 95c five minutes in, so its line can stay flat for hours.
 
 ## Profit and loss
 | | Profit or loss | Bets | Won | Lost |
 |---|---|---|---|---|
-| **Today**, Thu 31 Dec | ▼ -$1,170.44 | 288 | 227 | 61 |
-| **This week**, from Mon 28 Dec | ▼ -$918.17 | 342 | 268 | 74 |
-| **Total**, from Wed 30 Dec | ▼ -$918.17 | 342 | 268 | 74 |
+| **Today**, Thu 31 Dec | ▼ -$1,375.22 | 290 | 227 | 63 |
+| **This week**, from Mon 28 Dec | ▼ -$1,122.95 | 344 | 268 | 76 |
+| **Total**, from Wed 30 Dec | ▼ -$1,122.95 | 344 | 268 | 76 |
 
 Days run midnight to midnight, New York time. A bet counts on the day it closes.
 
@@ -30,21 +30,21 @@ Days run midnight to midnight, New York time. A bet counts on the day it closes.
 | Carry-over | -$693.98 | +$0.00 | -$693.98 | -$693.98 |
 | Ties | -$25.07 | -$308.96 | -$334.03 | -$334.03 |
 | Opposite: oil to crypto | +$0.00 | +$0.00 | +$0.00 | +$0.00 |
-| Opposite: ties | +$0.00 | +$22.13 | +$22.13 | +$22.13 |
+| Opposite: ties | +$0.00 | -$182.65 | -$182.65 | -$182.65 |
 | Opposite: carry-over | +$0.00 | +$321.99 | +$321.99 | +$321.99 |
 | Opposite: from 90c | +$0.00 | -$62.61 | -$62.61 | -$62.61 |
-| **All** | +$252.27 | -$1,170.44 | -$918.17 | -$918.17 |
+| **All** | +$252.27 | -$1,375.22 | -$1,122.95 | -$1,122.95 |
 
 ## Every day so far
 | Day | Profit or loss | Running total | Bets | Lost |
 |---|---|---|---|---|
-| Thu 31 Dec | ▼ -$1,170.44 | -$918.17 | 288 | 61 |
+| Thu 31 Dec | ▼ -$1,375.22 | -$1,122.95 | 290 | 63 |
 | Wed 30 Dec | ▲ +$252.27 | +$252.27 | 54 | 13 |
 
 ## Every week so far
 | | Profit or loss | Bets | Won | Lost |
 |---|---|---|---|---|
-| 28 Dec to 03 Jan | ▼ -$918.17 | 342 | 268 | 74 |
+| 28 Dec to 03 Jan | ▼ -$1,122.95 | 344 | 268 | 76 |
 
 ## Trend
 ![Profit across all strategies](data/paper/balance.svg)
@@ -68,7 +68,7 @@ Each has its own $10,000 and $100 bets. With 15 running, some will look good by 
 | Carry-over | -$693.98 | 7 | 7 | 1 | too early |
 | Ties | -$334.03 | 6 | 5 | 4 | too early |
 | Opposite: oil to crypto | +$0.00 | 0 | 0 | 0 | too early |
-| Opposite: ties | +$22.13 | 2 | 1 | 2 | too early |
+| Opposite: ties | -$182.65 | 4 | 3 | 3 | too early |
 | Opposite: carry-over | +$321.99 | 8 | 3 | 3 | too early |
 | Opposite: from 90c | -$62.61 | 3 | 3 | 2 | too early |
 
@@ -79,7 +79,7 @@ Each has its own $10,000 and $100 bets. With 15 running, some will look good by 
 | Losses that would break even | 0.5 |
 | Waiting for a result | 0 |
 | Filled in full | 69% |
-| Hours watched in the last 24 | 8.8 |
+| Hours watched in the last 24 | 9.1 |
 
 The same bets at bigger sizes, buying only what was really on offer:
 
@@ -93,6 +93,8 @@ The same bets at bigger sizes, buying only what was really on offer:
 ## Last 20 bets, all strategies
 | Closed (UTC) | Strategy | Market | Side | Price | Bet | Result |
 |---|---|---|---|---|---|---|
+| 31 Dec 23:45 | Opposite: ties | BRENT | no | 42.0c | $100 | -$104.02 |
+| 31 Dec 23:45 | Opposite: ties | WTI | no | 41.0c | $97 | -$100.76 |
 | 31 Dec 23:30 | Opposite: ties | BRENT | no | 54.0c | $54 | +$44.26 |
 | 31 Dec 23:30 | Followers | NATGAS | yes | 53.0c | $30 | +$25.34 |
 | 31 Dec 23:15 | Opposite: from 90c | BTC | yes | 5.7c | $57 | -$60.77 |
@@ -111,5 +113,3 @@ The same bets at bigger sizes, buying only what was really on offer:
 | 31 Dec 23:15 | Late favourites | BTC | no | 99.5c | $100 | +$0.46 |
 | 31 Dec 23:15 | Favourites from 90c | BTC | no | 94.4c | $99 | +$5.49 |
 | 31 Dec 23:00 | Followers | DOGE | yes | 76.0c | $100 | -$101.24 |
-| 31 Dec 23:00 | Hourly: oil, gold, temperature | MIAMI TEMP | no | 98.0c | $100 | +$1.90 |
-| 31 Dec 23:00 | Hourly: crypto | SOL | yes | 97.0c | $39 | +$1.11 |
