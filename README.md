@@ -66,9 +66,17 @@ python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'
 Tables are in `data/processed/`; raw downloads are cached in `data/raw/` and not committed.
 
 ## Forward test (31 December 2026 to 29 January 2027)
-A scheduled task runs `python -m ngwx.quarter_forward collect` at about 22:07 UTC each day. It saves every finished day of
+A scheduled task runs `python -m ngwx.quarter_forward collect` at about 17:37 UTC each day. It saves every finished day of
 15-minute contracts to `data/forward/` and shows no results. `python -m ngwx.quarter_forward score` runs once, after all
 30 days are saved. The pass rule is in the design document.
+
+## Live paper trading (no real orders)
+The same daily task runs the paper trader for about two hours and reports the running total. To cover every hour, run it on
+a computer that stays on (Mac or Linux with Python 3.11+ and curl; no Kalshi login needed):
+
+    python3 -m venv .venv && .venv/bin/pip install -e .
+    .venv/bin/python -m ngwx.quarter_live run 0      # until stopped with Ctrl+C
+    .venv/bin/python -m ngwx.quarter_live score      # running total, any time
 
 The daily weather recording (`python -m ngwx.record`, `data/recorded/`) ran once, on 30 December 2026, and was replaced.
 

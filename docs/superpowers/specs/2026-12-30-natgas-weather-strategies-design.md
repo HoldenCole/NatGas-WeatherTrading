@@ -206,3 +206,10 @@ of the time if prices were right, treating all bets in the same 15 minutes as on
 
 The daily task only collects data. Until all 30 days are saved nobody looks at wins, losses or profit for these days; the
 live paper run of 31 December is used for order sizes only.
+
+### Revision 3b: near-misses are paper traded (31 December 2026, the user's rule)
+An idea that made money after costs in both the tuning and the held-back period is paper traded live even when it misses
+the score or luck limit. Today that is Favourite only. The live trader also follows the other four 15-minute rules, for
+comparison. Rules stay frozen while they are paper traded, and paper results are shown as they come in: this replaces
+the sentence above about the live run being used for sizes only. The 30-day test on every contract is still scored once,
+at the end, with its pass rule unchanged. Neither one leads to real orders without the user's approval.

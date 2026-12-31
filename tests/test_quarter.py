@@ -95,3 +95,17 @@ def test_oil_to_crypto_uses_oils_last_move():
     from ngwx.quarter import oil_to_crypto
     t = oil_to_crypto(table(), 1)
     assert t[["ticker", "side"]].values.tolist() == [["BTC", "yes"], ["ETH", "yes"]] and oil_to_crypto(table(), 3).empty
+
+
+def test_paper_score_counts_each_bet_once_and_reports_fills(tmp_path, monkeypatch, capsys):
+    from ngwx import quarter_live as live
+    monkeypatch.setattr(live, "LIVE", tmp_path)
+    monkeypatch.setattr(live, "fetch", lambda *a: {"markets": [{"ticker": "BTC", "result": "yes"}]})
+    d = table()
+    snap = d[["asset", "ticker", "close", "won", "prev_move"]].assign(bid=0.96, ask=0.97, bid_size=9.0, ask_size=50.0, seen=pd.Timestamp.now("UTC"))
+    for _ in range(2):
+        live.append(live.decide(snap, 5, {"favourite": {"params": {"minute": 5, "level": 0.95, "side": "favourite", "exits": "hold"}}}), "ledger.csv")
+        live.append(snap.drop(columns=["won"]).assign(minute=5), "quotes_2026-12-01.csv")
+    t = live.score()
+    assert len(t) == 1 and np.isclose(t["pnl"].iloc[0], 50 * 0.03 - np.ceil(7 * 50 * 0.97 * 0.03) / 100)
+    assert "0% of 3 orders fully filled" in capsys.readouterr().out

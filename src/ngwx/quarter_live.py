@@ -1,6 +1,6 @@
 """Live PAPER trading of the frozen 15-minute rules. Reads public prices only; it has no way to place an order.
 
-    python -m ngwx.quarter_live run <minutes>     # writes each decision down before its outcome is known
+    python -m ngwx.quarter_live run <minutes>     # 0 runs until stopped; writes each decision down before its outcome is known
     python -m ngwx.quarter_live score             # settles the ledger against Kalshi's published results
 
 Fills are limited to the contracts actually on offer at the asking price when the decision is made.
@@ -84,7 +84,7 @@ def append(df: pd.DataFrame, name: str) -> None:
 def run(minutes: float) -> None:
     frozen = json.loads((REPORTS / "frozen_quarter.json").read_text())
     usual = json.loads((REPORTS / "usual_moves.json").read_text())
-    stop, last = time.time() + minutes * 60, None
+    stop, last = time.time() + minutes * 60 if minutes else float("inf"), None
     current = None
     while time.time() < stop:
         time.sleep(60 - time.time() % 60 + 0.2)                       # just after each minute ends
@@ -121,6 +121,7 @@ def score() -> pd.DataFrame:
     """Entries come from the ledger, exits from the quotes recorded each minute, results from Kalshi."""
     frozen = json.loads((REPORTS / "frozen_quarter.json").read_text())
     led = pd.read_csv(LIVE / "ledger.csv", parse_dates=["entry", "exit", "seen"])
+    led = led.drop_duplicates(["rule", "ticker"])                     # two runs at once must not count twice
     results = {}
     tickers = sorted(led["ticker"].unique())
     for i in range(0, len(tickers), 100):
@@ -133,7 +134,10 @@ def score() -> pd.DataFrame:
     for name, t in done.groupby("rule"):
         t = daily_limit(with_exit(t.reset_index(drop=True), quotes, frozen[name]["params"]["exits"]))
         parts.append(t)
-        print(name, summary(t), "average cost $", round((t["contracts"] * t["cost"]).mean(), 1))
+        w = led[led["rule"] == name]
+        print(f"{name}: {len(t)} settled bets, {(t['pnl'] < 0).sum()} lost, profit ${t['pnl'].sum():.2f}, "
+              f"score {summary(t)['t']}; {(w['contracts'] >= w['wanted']).mean():.0%} of {len(w)} orders fully filled, "
+              f"${(w['contracts'] * w['cost']).sum():,.0f} of ${(w['wanted'] * w['cost']).sum():,.0f} wanted")
     print(len(led), "paper orders,", len(done), "settled and filled")
     out = pd.concat(parts)
     out.to_csv(LIVE / "settled.csv", index=False)
