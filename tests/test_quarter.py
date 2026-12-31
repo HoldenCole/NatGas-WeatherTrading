@@ -113,7 +113,14 @@ def test_paper_score_counts_each_bet_once_and_reports_fills(tmp_path, monkeypatc
 
 def test_bigger_sizes_are_limited_by_what_was_on_offer():
     from ngwx.quarter_live import by_size
-    led = pd.DataFrame({"ticker": ["A"], "minute": [5], "side": ["no"], "result": ["no"], "cost": [0.96]})
-    q = pd.DataFrame({"ticker": ["A"], "minute": [5], "bid_size": [300.0], "ask_size": [9.0]})
-    t = by_size(led, q).set_index("bet")
+    t = by_size(pd.DataFrame({"side": ["no"], "result": ["no"], "cost": [0.96], "offered": [300.0]})).set_index("bet")
     assert t["fully_filled"].tolist() == [1, 1, 0, 0] and t.loc[1000, "average_filled"] == 288
+
+
+def test_score_page_shows_balance_and_losses():
+    from ngwx.quarter_live import render
+    now = pd.Timestamp("2027-01-02 12:00", tz="UTC")
+    led = pd.DataFrame({"rule": "favourite", "exit": [now - pd.Timedelta(days=1), now], "asset": "BTC", "side": "yes", "cost": 0.97,
+                        "contracts": 100.0, "wanted": 103.0, "offered": 100.0, "result": ["no", "yes"], "pnl": [-97.21, 2.79]})
+    page = render(led, led, now)
+    assert "$9,905.58" in page and "| Bets lost | 1 |" in page and "| Today (UTC) | +$2.79 |" in page and "2 of 200" in page

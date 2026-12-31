@@ -31,7 +31,7 @@ Profit targets with a 30% stop did worse than holding in 40 of 51 versions. Rela
 market's move says almost nothing about another's next one. Links: `reports/links_same.csv`, `links_next.csv`.
 
     .venv/bin/python -m ngwx.quarter download 2026-11-26 2026-12-30
-    .venv/bin/python -m ngwx.quarter_live run 115      # paper only, no way to place an order
+    .venv/bin/python -m ngwx.quarter_live run 0        # paper only, no way to place an order
     .venv/bin/python -m ngwx.quarter_live score
 
 ## What the data shows
@@ -71,11 +71,11 @@ A scheduled task runs `python -m ngwx.quarter_forward collect` at about 17:37 UT
 30 days are saved. The pass rule is in the design document.
 
 ## Live paper trading (no real orders)
-The same daily task runs the paper trader for about two hours and reports the running total. To cover every hour, run it on
-a computer that stays on (Mac or Linux with Python 3.11+ and curl; no Kalshi login needed):
+**[SCORE.md](SCORE.md) is the running score**, updated and pushed every hour while the paper trader runs. To run it on a
+computer that stays on (Mac or Linux with Python 3.11+, curl and git; no Kalshi login needed):
 
     python3 -m venv .venv && .venv/bin/pip install -e .
-    .venv/bin/python -m ngwx.quarter_live run 0      # until stopped with Ctrl+C
+    .venv/bin/python -m ngwx.quarter_live run 0      # until stopped with Ctrl+C; run it in one place only
     .venv/bin/python -m ngwx.quarter_live score      # running total, any time
 
 The daily weather recording (`python -m ngwx.record`, `data/recorded/`) ran once, on 30 December 2026, and was replaced.
