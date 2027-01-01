@@ -1,8 +1,8 @@
 # Paper trading: -$1,338.39 across all strategies
 
-**45 bets placed in the last hour, 482 in total.** Latest: Late favourites, BRENT, 00:25 UTC.
+**43 bets placed in the last hour, 484 in total.** Latest: Opposite: carry-over, NATGAS, 00:46 UTC.
 
-Updated 01 January 2027 00:33 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
+Updated 01 January 2027 00:48 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
 
 Favourites, the main strategy, stands at $10,033.56. It only bets when a price reaches 95c five minutes in, so its line can stay flat for hours.
 
@@ -79,7 +79,7 @@ Each has its own $10,000 and $100 bets. With 15 running, some will look good by 
 | Losses that would break even | 0.5 |
 | Waiting for a result | 0 |
 | Filled in full | 69% |
-| Hours watched in the last 24 | 9.7 |
+| Hours watched in the last 24 | 9.6 |
 
 The same bets at bigger sizes, buying only what was really on offer:
 
