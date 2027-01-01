@@ -1,8 +1,8 @@
 # Paper trading: +$100.48 from the 6 running strategies
 
-**26 bets placed in the last hour, 537 in total.** Latest: Late favourites, BNB, 03:10 UTC.
+**25 bets placed in the last hour, 542 in total.** Latest: Hourly: oil, gold, temperature, MIAMI TEMP, 03:20 UTC.
 
-Updated 01 January 2027 03:18 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
+Updated 01 January 2027 03:33 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
 
 Favourites, the main strategy, stands at $10,033.56. It only bets when a price reaches 95c five minutes in, so its line can stay flat for hours.
 
@@ -73,7 +73,7 @@ Each has its own $10,000 and $100 bets. With 15 tried, some will look good by lu
 | Losses that would break even | 0.5 |
 | Waiting for a result | 0 |
 | Filled in full | 69% |
-| Hours watched in the last 24 | 10.6 |
+| Hours watched in the last 24 | 10.9 |
 
 The same bets at bigger sizes, buying only what was really on offer:
 
