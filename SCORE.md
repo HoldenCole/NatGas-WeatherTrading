@@ -1,17 +1,17 @@
-# Paper trading: -$1,139.58 across all strategies
+# Paper trading: -$1,338.39 across all strategies
 
-**44 bets placed in the last hour, 475 in total.** Latest: Opposite: carry-over, WTI, 00:16 UTC.
+**45 bets placed in the last hour, 482 in total.** Latest: Late favourites, BRENT, 00:25 UTC.
 
-Updated 01 January 2027 00:18 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
+Updated 01 January 2027 00:33 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
 
 Favourites, the main strategy, stands at $10,033.56. It only bets when a price reaches 95c five minutes in, so its line can stay flat for hours.
 
 ## Profit and loss
 | | Profit or loss | Bets | Won | Lost |
 |---|---|---|---|---|
-| **Today**, Thu 31 Dec | ▼ -$1,391.85 | 307 | 240 | 67 |
-| **This week**, from Mon 28 Dec | ▼ -$1,139.58 | 361 | 281 | 80 |
-| **Total**, from Wed 30 Dec | ▼ -$1,139.58 | 361 | 281 | 80 |
+| **Today**, Thu 31 Dec | ▼ -$1,590.66 | 331 | 254 | 77 |
+| **This week**, from Mon 28 Dec | ▼ -$1,338.39 | 385 | 295 | 90 |
+| **Total**, from Wed 30 Dec | ▼ -$1,338.39 | 385 | 295 | 90 |
 
 Days run midnight to midnight, New York time. A bet counts on the day it closes.
 
@@ -20,31 +20,31 @@ Days run midnight to midnight, New York time. A bet counts on the day it closes.
 |---|---|---|---|---|
 | Favourites | +$24.92 | +$8.64 | +$33.56 | +$33.56 |
 | Favourites from 90c | +$0.00 | -$1.12 | -$1.12 | -$1.12 |
-| Late favourites | +$0.00 | +$59.76 | +$59.76 | +$59.76 |
+| Late favourites | +$0.00 | +$62.64 | +$62.64 | +$62.64 |
 | Favourites with exits | +$0.00 | +$5.76 | +$5.76 | +$5.76 |
 | Hourly: crypto | +$0.00 | +$26.82 | +$26.82 | +$26.82 |
 | Hourly: stocks | +$0.00 | +$8.72 | +$8.72 | +$8.72 |
 | Hourly: oil, gold, temperature | +$0.00 | +$12.19 | +$12.19 | +$12.19 |
-| Oil to crypto | +$875.69 | -$1,123.93 | -$248.24 | -$248.24 |
-| Followers | +$70.71 | -$81.57 | -$10.87 | -$10.87 |
-| Carry-over | -$693.98 | +$0.00 | -$693.98 | -$693.98 |
+| Oil to crypto | +$875.69 | -$1,121.64 | -$245.95 | -$245.95 |
+| Followers | +$70.71 | -$41.85 | +$28.86 | +$28.86 |
+| Carry-over | -$693.98 | -$96.27 | -$790.25 | -$790.25 |
 | Ties | -$25.07 | -$308.96 | -$334.03 | -$334.03 |
-| Opposite: oil to crypto | +$0.00 | +$0.00 | +$0.00 | +$0.00 |
+| Opposite: oil to crypto | +$0.00 | -$222.67 | -$222.67 | -$222.67 |
 | Opposite: ties | +$0.00 | -$182.65 | -$182.65 | -$182.65 |
-| Opposite: carry-over | +$0.00 | +$321.99 | +$321.99 | +$321.99 |
+| Opposite: carry-over | +$0.00 | +$397.23 | +$397.23 | +$397.23 |
 | Opposite: from 90c | +$0.00 | -$137.50 | -$137.50 | -$137.50 |
-| **All** | +$252.27 | -$1,391.85 | -$1,139.58 | -$1,139.58 |
+| **All** | +$252.27 | -$1,590.66 | -$1,338.39 | -$1,338.39 |
 
 ## Every day so far
 | Day | Profit or loss | Running total | Bets | Lost |
 |---|---|---|---|---|
-| Thu 31 Dec | ▼ -$1,391.85 | -$1,139.58 | 307 | 67 |
+| Thu 31 Dec | ▼ -$1,590.66 | -$1,338.39 | 331 | 77 |
 | Wed 30 Dec | ▲ +$252.27 | +$252.27 | 54 | 13 |
 
 ## Every week so far
 | | Profit or loss | Bets | Won | Lost |
 |---|---|---|---|---|
-| 28 Dec to 03 Jan | ▼ -$1,139.58 | 361 | 281 | 80 |
+| 28 Dec to 03 Jan | ▼ -$1,338.39 | 385 | 295 | 90 |
 
 ## Trend
 ![Profit across all strategies](data/paper/balance.svg)
@@ -58,18 +58,18 @@ Each has its own $10,000 and $100 bets. With 15 running, some will look good by 
 |---|---|---|---|---|---|
 | Favourites | +$33.56 | 16 | 0 | 6 | too early |
 | Favourites from 90c | -$1.12 | 22 | 1 | 12 | too early |
-| Late favourites | +$59.76 | 113 | 1 | 26 | too early |
+| Late favourites | +$62.64 | 114 | 1 | 27 | too early |
 | Favourites with exits | +$5.76 | 2 | 0 | 2 | too early |
 | Hourly: crypto | +$26.82 | 11 | 0 | 6 | too early |
 | Hourly: stocks | +$8.72 | 4 | 0 | 2 | too early |
 | Hourly: oil, gold, temperature | +$12.19 | 15 | 0 | 6 | too early |
-| Oil to crypto | -$248.24 | 70 | 31 | 8 | too early |
-| Followers | -$10.87 | 78 | 24 | 33 | too early |
-| Carry-over | -$693.98 | 7 | 7 | 1 | too early |
+| Oil to crypto | -$245.95 | 79 | 34 | 9 | too early |
+| Followers | +$28.86 | 81 | 24 | 34 | too early |
+| Carry-over | -$790.25 | 8 | 8 | 2 | too early |
 | Ties | -$334.03 | 6 | 5 | 4 | too early |
-| Opposite: oil to crypto | +$0.00 | 0 | 0 | 0 | too early |
+| Opposite: oil to crypto | -$222.67 | 9 | 6 | 1 | too early |
 | Opposite: ties | -$182.65 | 4 | 3 | 3 | too early |
-| Opposite: carry-over | +$321.99 | 8 | 3 | 3 | too early |
+| Opposite: carry-over | +$397.23 | 9 | 3 | 4 | too early |
 | Opposite: from 90c | -$137.50 | 5 | 5 | 3 | too early |
 
 ## Favourites in detail
@@ -79,7 +79,7 @@ Each has its own $10,000 and $100 bets. With 15 running, some will look good by 
 | Losses that would break even | 0.5 |
 | Waiting for a result | 0 |
 | Filled in full | 69% |
-| Hours watched in the last 24 | 9.5 |
+| Hours watched in the last 24 | 9.7 |
 
 The same bets at bigger sizes, buying only what was really on offer:
 
@@ -93,23 +93,23 @@ The same bets at bigger sizes, buying only what was really on offer:
 ## Last 20 bets, all strategies
 | Closed (UTC) | Strategy | Market | Side | Price | Bet | Result |
 |---|---|---|---|---|---|---|
-| 01 Jan 00:15 | Followers | NATGAS | yes | 83.0c | $52 | -$52.92 |
-| 01 Jan 00:00 | Opposite: from 90c | BNB | no | 5.9c | $8 | -$8.81 |
-| 01 Jan 00:00 | Opposite: from 90c | BTC | no | 6.2c | $62 | -$66.08 |
-| 01 Jan 00:00 | Followers | NATGAS | yes | 76.0c | $8 | -$7.73 |
-| 01 Jan 00:00 | Followers | NEAR | no | 95.1c | $18 | +$0.86 |
-| 01 Jan 00:00 | Followers | ZEC | no | 77.0c | $99 | +$28.07 |
-| 01 Jan 00:00 | Followers | HYPE | no | 48.0c | $67 | +$70.35 |
-| 01 Jan 00:00 | Hourly: oil, gold, temperature | NYC TEMP | no | 98.0c | $41 | +$0.78 |
-| 01 Jan 00:00 | Hourly: oil, gold, temperature | WTI | no | 99.0c | $15 | +$0.13 |
-| 01 Jan 00:00 | Hourly: crypto | SOL | no | 98.0c | $100 | +$1.90 |
-| 01 Jan 00:00 | Late favourites | BNB | yes | 98.9c | $100 | +$1.03 |
-| 01 Jan 00:00 | Late favourites | DOGE | yes | 98.6c | $6 | +$0.07 |
-| 01 Jan 00:00 | Late favourites | SOL | yes | 98.6c | $100 | +$1.31 |
-| 01 Jan 00:00 | Late favourites | ETH | yes | 98.2c | $99 | +$1.69 |
-| 01 Jan 00:00 | Late favourites | BTC | yes | 99.0c | $100 | +$0.94 |
-| 01 Jan 00:00 | Favourites from 90c | BNB | yes | 94.2c | $100 | +$5.74 |
-| 01 Jan 00:00 | Favourites from 90c | BTC | yes | 93.9c | $100 | +$6.04 |
-| 31 Dec 23:45 | Opposite: ties | BRENT | no | 42.0c | $100 | -$104.02 |
-| 31 Dec 23:45 | Opposite: ties | WTI | no | 41.0c | $97 | -$100.76 |
-| 31 Dec 23:30 | Opposite: ties | BRENT | no | 54.0c | $54 | +$44.26 |
+| 01 Jan 00:30 | Opposite: oil to crypto | NEAR | yes | 52.0c | $100 | -$103.20 |
+| 01 Jan 00:30 | Opposite: oil to crypto | BNB | yes | 42.0c | $100 | +$133.98 |
+| 01 Jan 00:30 | Opposite: oil to crypto | ZEC | yes | 41.0c | $70 | -$72.58 |
+| 01 Jan 00:30 | Opposite: oil to crypto | HYPE | yes | 33.0c | $32 | -$33.86 |
+| 01 Jan 00:30 | Opposite: oil to crypto | DOGE | yes | 49.0c | $100 | -$103.53 |
+| 01 Jan 00:30 | Opposite: oil to crypto | SOL | yes | 41.0c | $100 | -$103.75 |
+| 01 Jan 00:30 | Opposite: oil to crypto | XRP | yes | 61.0c | $84 | +$51.52 |
+| 01 Jan 00:30 | Opposite: oil to crypto | ETH | yes | 31.0c | $100 | -$104.65 |
+| 01 Jan 00:30 | Opposite: oil to crypto | BTC | yes | 46.0c | $100 | +$113.40 |
+| 01 Jan 00:30 | Opposite: carry-over | WTI | no | 56.0c | $100 | +$75.24 |
+| 01 Jan 00:30 | Oil to crypto | NEAR | no | 49.0c | $93 | +$93.57 |
+| 01 Jan 00:30 | Oil to crypto | BNB | no | 59.0c | $100 | -$102.58 |
+| 01 Jan 00:30 | Oil to crypto | ZEC | no | 60.0c | $100 | +$63.61 |
+| 01 Jan 00:30 | Oil to crypto | HYPE | no | 68.0c | $100 | +$44.80 |
+| 01 Jan 00:30 | Oil to crypto | DOGE | no | 52.0c | $72 | +$64.29 |
+| 01 Jan 00:30 | Oil to crypto | SOL | no | 60.0c | $8 | +$4.98 |
+| 01 Jan 00:30 | Oil to crypto | XRP | no | 40.0c | $100 | -$104.20 |
+| 01 Jan 00:30 | Oil to crypto | ETH | no | 70.0c | $99 | +$40.51 |
+| 01 Jan 00:30 | Oil to crypto | BTC | no | 55.0c | $100 | -$102.69 |
+| 01 Jan 00:30 | Followers | ZEC | no | 91.1c | $99 | +$9.08 |
