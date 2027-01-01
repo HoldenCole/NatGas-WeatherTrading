@@ -249,3 +249,25 @@ the score needed to count as working rises from 2.6 to 2.7 for all of them.
 
 **Result, 31 December:** all four opposites fail on past data, losing in both parts with scores from -3.1 to -5.5
 (`reports/results_opposite.json`). They are paper traded live from 31 December as registered.
+
+### Revision 3e: retiring strategies (1 January 2027, at the user's request)
+Live bets are too few to judge, so the first cut uses the past data, 26 November to 30 December (5.1 weeks). If a strategy's
+past score were its real edge, reaching a score of 2.7 takes about 5.1 x (2.7 / score)^2 weeks. Anything that would need more than
+six months, or that lost on past data, stops placing paper bets:
+
+| Strategy | Past score | Weeks to prove | |
+|---|---|---|---|
+| Favourites | 2.54 | 6 | keep |
+| Favourites with exits | 2.38 | 7 | keep |
+| Favourites from 90c | 1.53 | 16 | keep |
+| Oil to crypto | 1.11 | 30 | retire |
+| Late favourites | 0.72 | 72 | retire |
+| Carry-over | 0.53 | 133 | retire |
+| Ties, followers, all four opposites | below 0 | never | retire |
+| Three hourly groups | no past data | | keep |
+
+This was written after seeing two days of live results, in which the kept six were ahead and the retired nine behind, so the kept
+group's live profit up to now is flattered by the choice. The six also share one idea, favourites, and are not six separate proofs.
+
+**From now on** a strategy is retired when it is down $500 live, or is losing after 200 bets in at least 100 windows. Retired
+results stay on the page and in the full total. The bar to count as working stays at 2.7. The 30-day favourites test is unchanged.

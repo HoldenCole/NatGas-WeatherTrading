@@ -76,6 +76,9 @@ A scheduled task runs `python -m ngwx.quarter_forward collect` at about 17:37 UT
 15-minute rules (`reports/frozen_quarter.json`) and ten added on 31 December 2026 (`reports/live_strategies.json`), three of
 them on hourly contracts for crypto, stock indexes, and oil, gold and temperature. 
 
+**Retired on 1 January 2027** (`reports/retired.json`): nine of the fifteen no longer bet, because the past data says they lose or would
+need more than six months to prove. Favourites, favourites from 90c, favourites with exits and the three hourly groups carry on.
+
 **The opposite of the losing strategies** (`python -m ngwx.quarter_opposite`, `reports/results_opposite.json`), 26 November to
 30 December, $100 bets. All four fail: a bet pays the price gap and a fee on either side, so losing slowly does not make the other side win.
 

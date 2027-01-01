@@ -53,11 +53,12 @@ def span(done: pd.DataFrame, now: pd.Timestamp):
     return start, max(now, start + pd.Timedelta(hours=1))
 
 
-def balance_chart(done: pd.DataFrame, now: pd.Timestamp) -> str:
+def balance_chart(done: pd.DataFrame, now: pd.Timestamp, gone: dict = {}) -> str:
     start, end = span(done, now)
+    done = done[~done["rule"].isin(gone)]
     c = curve(done)
     total = c.iloc[-1] if len(c) else 0.0
-    body = text(24, 36, f"All strategies: {money(total)}", 22, weight=700) + text(24, 58, f"Paper profit or loss since {start:%d %B}. The grey line is zero.", 13, MUTED)
+    body = text(24, 36, f"Running strategies: {money(total)}", 22, weight=700) + text(24, 58, f"Paper profit or loss since {start:%d %B}. The grey line is zero.", 13, MUTED)
     body += line(c, start, end, (24, 76, 740, 190), 2.5)
     body += text(24, 290, f"{start:%d %b %H:%M}", 12, MUTED) + text(764, 290, f"{now:%d %b %H:%M} UTC", 12, MUTED, anchor="end")
     if len(c):
@@ -65,17 +66,18 @@ def balance_chart(done: pd.DataFrame, now: pd.Timestamp) -> str:
     return svg(800, 326, body)
 
 
-def strategy_charts(done: pd.DataFrame, now: pd.Timestamp) -> str:
+def strategy_charts(done: pd.DataFrame, now: pd.Timestamp, gone: dict = {}) -> str:
     start, end = span(done, now)
-    body = text(24, 32, "All strategies, profit so far", 18, weight=700) + text(24, 52, "Each panel has its own scale. The grey line is zero.", 13, MUTED)
-    for i, (rule, name) in enumerate(NAMES.items()):
+    names = {k: v for k, v in NAMES.items() if k not in gone}
+    body = text(24, 32, "Each running strategy, profit so far", 18, weight=700) + text(24, 52, "Each panel has its own scale. The grey line is zero.", 13, MUTED)
+    for i, (rule, name) in enumerate(names.items()):
         x, y = 24 + (i % 3) * 256, 76 + (i // 3) * 128
         t = done[done["rule"] == rule]
         c = curve(t)
         body += text(x, y + 12, name, 13, weight=700)
         body += text(x, y + 30, f"{money(c.iloc[-1], False)}, {len(t)} bets" if len(c) else "No settled bets yet", 13, MUTED)
         body += line(c, start, end, (x, y + 40, 226, 62))
-    return svg(800, 76 + -(-len(NAMES) // 3) * 128, body)
+    return svg(800, 76 + -(-len(names) // 3) * 128, body)
 
 
 def updown(x: float) -> str:
@@ -87,21 +89,26 @@ def trading_day(t):
     return (t - pd.Timedelta(seconds=1)).dt.tz_convert("America/New_York").dt.tz_localize(None).dt.normalize()
 
 
-def pnl_tables(done: pd.DataFrame, now: pd.Timestamp) -> list[str]:
+def pnl_tables(done: pd.DataFrame, now: pd.Timestamp, gone: dict = {}) -> list[str]:
     """Today, week to date and total; then each day of this week by strategy; then every day and week so far."""
     today = now.tz_convert("America/New_York").tz_localize(None).normalize()
     monday = today - pd.Timedelta(days=today.weekday())
     d = done.assign(day=trading_day(done["exit"]))
     d["week"] = d["day"] - pd.to_timedelta(d["day"].dt.day_of_week, unit="D")
     first = min(d["day"].min(), today) if len(d) else today
+    every, d = d, d[~d["rule"].isin(gone)]
+    old = every[every["rule"].isin(gone)]
     row = lambda label, t: f"| {label} | {updown(t['pnl'].sum())} | {len(t)} | {(t['pnl'] > 0).sum()} | {(t['pnl'] < 0).sum()} |"
     head = ["| | Profit or loss | Bets | Won | Lost |", "|---|---|---|---|---|"]
     out = ["## Profit and loss", *head, row(f"**Today**, {today:%a %d %b}", d[d["day"] == today]),
-           row(f"**This week**, from {monday:%a %d %b}", d[d["week"] == monday]), row(f"**Total**, from {first:%a %d %b}", d), "",
+           row(f"**This week**, from {monday:%a %d %b}", d[d["week"] == monday]), row(f"**Total**, from {first:%a %d %b}", d)]
+    if gone:
+        out += [row(f"The {len(gone)} retired strategies", old), row("Everything, retired included", every)]
+    out += ["",
            "Days run midnight to midnight, New York time. A bet counts on the day it closes.", ""]
     days = pd.date_range(max(monday, first), today)
     out += ["## This week by strategy", "| Strategy | " + " | ".join(f"{x:%a %d}" for x in days) + " | Week | Total |", "|---" * (len(days) + 3) + "|"]
-    for name, t in [(NAMES[k], d[d["rule"] == k]) for k in NAMES] + [("**All**", d)]:
+    for name, t in [(NAMES[k], d[d["rule"] == k]) for k in NAMES if k not in gone] + [("**All running**", d)] + ([("Retired", old)] if gone else []):
         cells = [t.loc[t["day"] == x, "pnl"].sum() for x in days] + [t.loc[t["week"] == monday, "pnl"].sum(), t["pnl"].sum()]
         out.append(f"| {name} | " + " | ".join(money(c) for c in cells) + " |")
     out += ["", "## Every day so far", "| Day | Profit or loss | Running total | Bets | Lost |", "|---|---|---|---|---|"]
@@ -121,25 +128,25 @@ def verdict(t: pd.DataFrame) -> str:
     return "working" if s["pnl"] > 0 and s["t"] >= 2.7 else "not proven" if s["pnl"] > 0 else "losing"
 
 
-def render(led: pd.DataFrame, done: pd.DataFrame, now: pd.Timestamp, hours: float = 0.0) -> str:
+def render(led: pd.DataFrame, done: pd.DataFrame, now: pd.Timestamp, hours: float = 0.0, gone: dict = {}) -> str:
     fav, orders = done[done["rule"] == "favourite"].sort_values("exit"), led[led["rule"] == "favourite"]
     even = (1 - fav["cost"] - 0.07 * fav["cost"] * (1 - fav["cost"])).sum()
     placed = led[led["contracts"] > 0].sort_values("entry", kind="stable")
     recent = (placed["entry"] > now - pd.Timedelta(hours=1)).sum()
     latest = f" Latest: {NAMES.get(placed['rule'].iloc[-1])}, {placed['asset'].iloc[-1]}, {placed['entry'].iloc[-1]:%H:%M} UTC." if len(placed) else ""
-    out = [f"# Paper trading: {money(done['pnl'].sum())} across all strategies", "",
+    out = [f"# Paper trading: {money(done.loc[~done['rule'].isin(gone), 'pnl'].sum())} from the {len(NAMES) - len(gone)} running strategies", "",
            f"**{recent} bets placed in the last hour, {len(placed)} in total.**{latest}", "",
            f"Updated {now:%d %B %Y %H:%M} UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.", "",
            f"Favourites, the main strategy, stands at ${ACCOUNT + fav['pnl'].sum():,.2f}. It only bets when a price reaches 95c five minutes in, "
            "so its line can stay flat for hours.", "",
-           *pnl_tables(done, now), "## Trend", "![Profit across all strategies](data/paper/balance.svg)", "", "![Profit of every strategy](data/paper/strategies.svg)", "",
-           "## Every strategy", f"Each has its own $10,000 and $100 bets. With {len(NAMES)} running, some will look good by luck. The opposites take the other side of the same bets, "
-           "so each pair together always loses the price gap and two fees.", "",
+           *pnl_tables(done, now, gone), "## Trend", "![Profit of the running strategies](data/paper/balance.svg)", "", "![Profit of every strategy](data/paper/strategies.svg)", "",
+           "## Every strategy", f"Each has its own $10,000 and $100 bets. With {len(NAMES)} tried, some will look good by luck. Retired ones no longer bet: "
+           "the past data says they lose, or would need more than six months to prove.", "",
            "| Strategy | Profit | Bets | Lost | Windows | Verdict |", "|---|---|---|---|---|---|"]
-    for rule, name in NAMES.items():
+    for rule, name in sorted(NAMES.items(), key=lambda kv: kv[0] in gone):
         t = done[done["rule"] == rule]
         out.append(f"| {name} | {money(t['pnl'].sum())} | {len(t)} | "
-                   f"{(t['pnl'] < 0).sum()} | {t['exit'].nunique()} | {verdict(t)} |")
+                   f"{(t['pnl'] < 0).sum()} | {t['exit'].nunique()} | {'retired ' + gone[rule] if rule in gone else verdict(t)} |")
     out += ["", "## Favourites in detail", "| | |", "|---|---|", f"| Bets lost | {(fav['pnl'] < 0).sum()} of {len(fav)} |",
             f"| Losses that would break even | {even:.1f} |",
             f"| Waiting for a result | {(orders['result'].isna() & (orders['contracts'] > 0)).sum()} |",
@@ -147,7 +154,7 @@ def render(led: pd.DataFrame, done: pd.DataFrame, now: pd.Timestamp, hours: floa
             f"| Hours watched in the last 24 | {hours:.1f} |", "",
             "The same bets at bigger sizes, buying only what was really on offer:", "", "| Bet | Filled in full | Average filled | Profit |", "|---|---|---|---|"]
     out += [f"| ${r.bet:,} | {r.fully_filled:.0%} | ${r.average_filled:,.0f} | {money(r.profit)} |" for r in by_size(fav).itertuples()] if len(fav) else []
-    out += ["", "## Last 20 bets, all strategies", "| Closed (UTC) | Strategy | Market | Side | Price | Bet | Result |", "|---|---|---|---|---|---|---|"]
+    out += ["", "## Last 20 bets", "| Closed (UTC) | Strategy | Market | Side | Price | Bet | Result |", "|---|---|---|---|---|---|---|"]
     out += [f"| {r.exit:%d %b %H:%M} | {NAMES.get(r.rule, r.rule)} | {r.asset} | {r.side} | {100 * r.cost:.1f}c | ${r.contracts * r.cost:,.0f} | {money(r.pnl)} |"
             for r in done.sort_values("exit", kind="stable").iloc[::-1].head(20).itertuples()]
     return "\n".join(out) + "\n"

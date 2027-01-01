@@ -64,6 +64,15 @@ def strategies() -> dict:
     return json.loads((REPORTS / "frozen_quarter.json").read_text()) | json.loads((REPORTS / "live_strategies.json").read_text())
 
 
+def retired() -> dict:
+    """Strategies that no longer place paper bets, with the day each stopped. Their results are kept."""
+    return json.loads((REPORTS / "retired.json").read_text())
+
+
+def active() -> dict:
+    return {k: v for k, v in strategies().items() if k not in retired()}
+
+
 HOURLY_MINUTE = 20      # a third of the way through the hour
 
 
@@ -143,7 +152,7 @@ def restore() -> None:
 
 def run(minutes: float) -> None:
     restore()
-    frozen = strategies()
+    frozen = active()
     usual = json.loads((REPORTS / "usual_moves.json").read_text())
     stop, last = time.time() + minutes * 60 if minutes else float("inf"), None
     current = None
@@ -153,6 +162,7 @@ def run(minutes: float) -> None:
         minute = now.minute % 15
         if minute == 0:
             last, current = current, None
+            frozen = active()                                         # picks up a retirement without a restart
             continue
         if minute == 3 and not minutes:                               # the last window's results are out by now
             subprocess.Popen([sys.executable, "-m", "ngwx.quarter_live", "publish"])          # never delays trading
@@ -258,9 +268,9 @@ def publish() -> None:
     now = pd.Timestamp.now("UTC")
     done.to_csv(LIVE / "settled.csv", index=False)
     PAPER.mkdir(parents=True, exist_ok=True)
-    SCORE.write_text(render(led, done, now, hours_watched(now)), encoding="utf-8")
-    (PAPER / "balance.svg").write_text(balance_chart(done, now))
-    (PAPER / "strategies.svg").write_text(strategy_charts(done, now))
+    SCORE.write_text(render(led, done, now, hours_watched(now), retired()), encoding="utf-8")
+    (PAPER / "balance.svg").write_text(balance_chart(done, now, retired()))
+    (PAPER / "strategies.svg").write_text(strategy_charts(done, now, retired()))
     shutil.copy(LIVE / "ledger.csv", PAPER)
     if now.minute < 15:                                               # rebuilt from the ledger, so hourly is enough
         shutil.copy(LIVE / "settled.csv", PAPER)
