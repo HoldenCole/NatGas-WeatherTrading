@@ -1,8 +1,8 @@
 # Paper trading: -$9.33 from the 6 running strategies
 
-**13 bets placed in the last hour, 620 in total.** Latest: Hourly: oil, gold, temperature, NYC TEMP, 12:20 UTC.
+**9 bets placed in the last hour, 620 in total.** Latest: Hourly: oil, gold, temperature, NYC TEMP, 12:20 UTC.
 
-Updated 01 January 2027 12:33 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
+Updated 01 January 2027 12:48 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
 
 Favourites, the main strategy, stands at $9,974.12. It only bets when a price reaches 95c five minutes in, so its line can stay flat for hours.
 
@@ -74,7 +74,7 @@ Each has its own $10,000 and $100 bets. With 15 tried, some will look good by lu
 | Losses that would break even | 0.7 |
 | Waiting for a result | 0 |
 | Filled in full | 62% |
-| Hours watched in the last 24 | 19.8 |
+| Hours watched in the last 24 | 20.1 |
 
 The same bets at bigger sizes, buying only what was really on offer:
 
