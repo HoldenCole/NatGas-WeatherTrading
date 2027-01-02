@@ -121,6 +121,28 @@ def pnl_tables(done: pd.DataFrame, now: pd.Timestamp, gone: dict = {}) -> list[s
     return out + [""]
 
 
+GOALS = [200, 500, 1000]                                             # the user's monthly targets, in order
+ONE_ACCOUNT = ["favourite", "hourly_crypto", "hourly_stocks", "hourly_other"]   # never bet on the same contract twice
+
+
+def goal_lines(done: pd.DataFrame, now: pd.Timestamp) -> list[str]:
+    """Each New York month against the current goal. A finished month that meets its goal moves on to the next one."""
+    today = now.tz_convert("America/New_York").tz_localize(None).normalize()
+    d = done[done["rule"].isin(ONE_ACCOUNT)]
+    month = trading_day(d["exit"]).dt.to_period("M")
+    step, rows = 0, []
+    for m in pd.period_range("2027-01", today.to_period("M"), freq="M"):
+        profit, goal = d.loc[month == m, "pnl"].sum(), GOALS[step]
+        over = m < today.to_period("M")
+        state = ("reached" if profit >= goal else "missed") if over else f"{today.day} of {m.days_in_month} days"
+        rows.append(f"| {m:%B %Y} | {money(profit)} | ${goal:,} | {state} |")
+        if over and profit >= goal:
+            step = min(step + 1, len(GOALS) - 1)
+    return ["## Monthly goal", f"**{m:%B} so far: {money(profit)} of the ${goal:,} goal.** The goals are $200 a month, then $500, then $1,000.", "",
+            "This counts one $10,000 account: Favourites plus the three hourly strategies, $100 a bet. The other two are left out because "
+            "they mostly repeat the bets Favourites makes.", "", "| Month | Profit or loss | Goal | |", "|---|---|---|---|", *rows[::-1], ""]
+
+
 def verdict(t: pd.DataFrame) -> str:
     if len(t) < 200 or t["exit"].nunique() < 100:
         return "too early"
@@ -139,7 +161,7 @@ def render(led: pd.DataFrame, done: pd.DataFrame, now: pd.Timestamp, hours: floa
            f"Updated {now:%d %B %Y %H:%M} UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.", "",
            f"Favourites, the main strategy, stands at ${ACCOUNT + fav['pnl'].sum():,.2f}. It only bets when a price reaches 95c five minutes in, "
            "so its line can stay flat for hours.", "",
-           *pnl_tables(done, now, gone), "## Trend", "![Profit of the running strategies](data/paper/balance.svg)", "", "![Profit of every strategy](data/paper/strategies.svg)", "",
+           *goal_lines(done, now), *pnl_tables(done, now, gone), "## Trend", "![Profit of the running strategies](data/paper/balance.svg)", "", "![Profit of every strategy](data/paper/strategies.svg)", "",
            "## Every strategy", f"Each has its own $10,000 and $100 bets. With {len(NAMES)} tried, some will look good by luck. Retired ones no longer bet: "
            "the past data says they lose, or would need more than six months to prove.", "",
            "| Strategy | Profit | Bets | Lost | Windows | Verdict |", "|---|---|---|---|---|---|"]

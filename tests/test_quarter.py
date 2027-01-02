@@ -174,3 +174,15 @@ def test_retired_strategies_stop_betting_but_stay_on_the_page():
     page = render(led, led, now, 1.0, {"ties": "1 Jan"})
     assert "# Paper trading: +$2.79 from the" in page and "| The 1 retired strategies | ▼ -$97.21 | 1 | 0 | 1 |" in page
     assert "| Everything, retired included | ▼ -$94.42 | 2 | 1 | 1 |" in page and "| Ties | -$97.21 | 1 | 1 | 1 | retired 1 Jan |" in page
+
+
+def test_monthly_goals_count_each_bet_once_and_only_finished_months():
+    from ngwx.quarter_page import goal_lines
+    ny = lambda t: pd.Timestamp(t, tz="America/New_York").tz_convert("UTC")
+    done = pd.DataFrame({"exit": [ny("2027-01-31 23:00"), ny("2027-02-01 00:00"), ny("2027-02-01 00:15"), ny("2027-02-01 00:15")],
+                         "rule": ["favourite", "hourly_crypto", "favourite", "favourite_90"], "pnl": [150.0, 60.0, 30.0, 999.0]})
+    page = "\n".join(goal_lines(done, ny("2027-02-10 12:00")))
+    assert "**February so far: +$30.00 of the $500 goal.**" in page          # January's $210 met the first goal
+    assert "| January 2027 | +$210.00 | $200 | reached |" in page and "| February 2027 | +$30.00 | $500 | 10 of 28 days |" in page
+    early = "\n".join(goal_lines(done, ny("2027-01-31 23:30")))
+    assert "of the $200 goal" in early and "reached" not in early

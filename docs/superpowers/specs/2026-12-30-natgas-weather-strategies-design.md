@@ -271,3 +271,21 @@ group's live profit up to now is flattered by the choice. The six also share one
 
 **From now on** a strategy is retired when it is down $500 live, or is losing after 200 bets in at least 100 windows. Retired
 results stay on the page and in the full total. The bar to count as working stays at 2.7. The 30-day favourites test is unchanged.
+
+### Revision 3f: monthly goals (2 January 2027, set by the user)
+The goals are $200 a month, then $500, then $1,000. They are measured on paper over calendar months, New York time, from January 2027,
+for one $10,000 account: Favourites plus the three hourly strategies at $100 a bet. Favourites from 90c and with exits are left out
+because they mostly repeat Favourites' bets. A goal is reached only by a finished month, and the next month then gets the next goal.
+
+A goal changes no rule. Reaching one is not proof of an edge: the score of 2.7 and the 30-day test still decide that, and bets do not
+get bigger to catch up after a slow month.
+
+What Favourites might make in 30 days, by drawing 30 random days from the 14 held-back days and scaling to the money live bets
+really got filled (40 bets so far). This assumes that the small held-back edge (score 0.66, not proven) is real:
+
+| Bet | Average filled | Average month | Eight months in ten | Chance of $200 / $500 / $1,000 | Chance of a losing month |
+|---|---|---|---|---|---|
+| $100 | $83 | +$508 | -$176 to +$1,155 | 73% / 53% / 17% | 16% |
+| $250 | $182 | +$1,113 | -$387 to +$2,532 | 79% / 72% / 56% | 16% |
+
+The past days had about 33 bets each; the first two live days had 16 (with a 1h40 gap in watching) and 24. At that pace the average month is roughly 40% lower.
