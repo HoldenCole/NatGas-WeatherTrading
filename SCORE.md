@@ -1,8 +1,8 @@
 # Paper trading: +$571.61 from the 6 running strategies
 
-**6 bets placed in the last hour, 834 in total.** Latest: Favourites from 90c, ZEC, 11:05 UTC.
+**4 bets placed in the last hour, 837 in total.** Latest: Hourly: crypto, SOL, 11:20 UTC.
 
-Updated 02 January 2027 11:18 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
+Updated 02 January 2027 11:33 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
 
 Favourites, the main strategy, stands at $10,049.66. It only bets when a price reaches 95c five minutes in, so its line can stay flat for hours.
 
