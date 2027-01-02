@@ -1,8 +1,8 @@
 # Paper trading: +$944.65 from the 6 running strategies
 
-**9 bets placed in the last hour, 935 in total.** Latest: Favourites from 90c, DOGE, 19:35 UTC.
+**6 bets placed in the last hour, 939 in total.** Latest: Hourly: oil, gold, temperature, MIAMI TEMP, 20:20 UTC.
 
-Updated 02 January 2027 20:18 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
+Updated 02 January 2027 20:33 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
 
 Favourites, the main strategy, stands at $10,083.66. It only bets when a price reaches 95c five minutes in, so its line can stay flat for hours.
 
