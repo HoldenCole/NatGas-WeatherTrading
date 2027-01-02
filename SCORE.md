@@ -2,7 +2,7 @@
 
 **3 bets placed in the last hour, 736 in total.** Latest: Hourly: crypto, ETH, 00:20 UTC.
 
-Updated 02 January 2027 00:33 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
+Updated 02 January 2027 00:48 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
 
 Favourites, the main strategy, stands at $10,014.54. It only bets when a price reaches 95c five minutes in, so its line can stay flat for hours.
 
@@ -83,7 +83,7 @@ Each has its own $10,000 and $100 bets. With 15 tried, some will look good by lu
 | Losses that would break even | 1.1 |
 | Waiting for a result | 0 |
 | Filled in full | 75% |
-| Hours watched in the last 24 | 23.6 |
+| Hours watched in the last 24 | 23.7 |
 
 The same bets at bigger sizes, buying only what was really on offer:
 
