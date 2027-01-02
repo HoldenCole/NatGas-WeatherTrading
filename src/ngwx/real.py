@@ -489,7 +489,7 @@ def report() -> None:
         return
     print(f"{site} site: {c['sent']} orders settled, {c['bets']} filled, {c['missed']} missed ({c['missed_won']} of those would have won)")
     print(f"Contracts filled: {c['share']:.0%} of what paper counts (needs 90%)")
-    print(f"Real profit {c['real']:+.2f}, paper {c['paper']:+.2f}: {c['gap']:.2f}c a contract worse (at most 0.5c allowed)")
+    print(f"Real profit {c['real']:+.2f}, paper {c['paper']:+.2f}: {abs(c['gap']):.2f}c a contract {'worse' if c['gap'] > 0 else 'better'} (up to 0.5c worse is allowed)")
     print("Too early to judge." if c["bets"] < LIMITS["bets"] else "The paper fills can be trusted." if c["trusted"] else "Real fills are clearly worse than paper.")
 
 
