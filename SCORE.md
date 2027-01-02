@@ -1,28 +1,28 @@
-# Paper trading: +$436.04 from the 6 running strategies
+# Paper trading: +$441.82 from the 6 running strategies
 
-**8 bets placed in the last hour, 796 in total.** Latest: Hourly: oil, gold, temperature, MIAMI TEMP, 06:20 UTC.
+**4 bets placed in the last hour, 796 in total.** Latest: Hourly: oil, gold, temperature, MIAMI TEMP, 06:20 UTC.
 
-Updated 02 January 2027 06:48 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
+Updated 02 January 2027 07:03 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
 
 Favourites, the main strategy, stands at $10,036.29. It only bets when a price reaches 95c five minutes in, so its line can stay flat for hours.
 
 ## Monthly goal
-**January so far: +$77.16 of the $200 goal.** The goals are $200 a month, then $500, then $1,000.
+**January so far: +$82.94 of the $200 goal.** The goals are $200 a month, then $500, then $1,000.
 
 This counts one $10,000 account: Favourites plus the three hourly strategies, $100 a bet. The other two are left out because they mostly repeat the bets Favourites makes.
 
 | Month | Profit or loss | Goal | |
 |---|---|---|---|
-| January 2027 | +$77.16 | $200 | 2 of 31 days |
+| January 2027 | +$82.94 | $200 | 2 of 31 days |
 
 ## Profit and loss
 | | Profit or loss | Bets | Won | Lost |
 |---|---|---|---|---|
-| **Today**, Sat 02 Jan | ▲ +$22.88 | 9 | 9 | 0 |
-| **This week**, from Mon 28 Dec | ▲ +$436.04 | 332 | 324 | 8 |
-| **Total**, from Wed 30 Dec | ▲ +$436.04 | 332 | 324 | 8 |
+| **Today**, Sat 02 Jan | ▲ +$28.66 | 11 | 11 | 0 |
+| **This week**, from Mon 28 Dec | ▲ +$441.82 | 334 | 326 | 8 |
+| **Total**, from Wed 30 Dec | ▲ +$441.82 | 334 | 326 | 8 |
 | The 9 retired strategies | ▼ -$2,040.76 | 367 | 261 | 106 |
-| Everything, retired included | ▼ -$1,604.73 | 699 | 585 | 114 |
+| Everything, retired included | ▼ -$1,598.95 | 701 | 587 | 114 |
 
 Days run midnight to midnight, New York time. A bet counts on the day it closes.
 
@@ -32,16 +32,16 @@ Days run midnight to midnight, New York time. A bet counts on the day it closes.
 | Favourites | +$24.92 | +$8.64 | -$0.82 | +$3.55 | +$36.29 | +$36.29 |
 | Favourites from 90c | +$0.00 | +$16.33 | +$175.08 | +$9.90 | +$201.31 | +$201.31 |
 | Favourites with exits | +$0.00 | +$5.76 | +$35.85 | +$3.55 | +$45.16 | +$45.16 |
-| Hourly: crypto | +$0.00 | +$51.91 | +$28.64 | +$4.94 | +$85.49 | +$85.49 |
+| Hourly: crypto | +$0.00 | +$51.91 | +$28.64 | +$10.72 | +$91.27 | +$91.27 |
 | Hourly: stocks | +$0.00 | +$8.72 | +$0.00 | +$0.00 | +$8.72 | +$8.72 |
 | Hourly: oil, gold, temperature | +$0.00 | +$18.21 | +$39.91 | +$0.94 | +$59.06 | +$59.06 |
-| **All running** | +$24.92 | +$109.57 | +$278.67 | +$22.88 | +$436.04 | +$436.04 |
+| **All running** | +$24.92 | +$109.57 | +$278.67 | +$28.66 | +$441.82 | +$441.82 |
 | Retired | +$227.35 | -$2,268.11 | +$0.00 | +$0.00 | -$2,040.76 | -$2,040.76 |
 
 ## Every day so far
 | Day | Profit or loss | Running total | Bets | Lost |
 |---|---|---|---|---|
-| Sat 02 Jan | ▲ +$22.88 | +$436.04 | 9 | 0 |
+| Sat 02 Jan | ▲ +$28.66 | +$441.82 | 11 | 0 |
 | Fri 01 Jan | ▲ +$278.67 | +$413.16 | 236 | 7 |
 | Thu 31 Dec | ▲ +$109.57 | +$134.49 | 74 | 1 |
 | Wed 30 Dec | ▲ +$24.92 | +$24.92 | 13 | 0 |
@@ -49,7 +49,7 @@ Days run midnight to midnight, New York time. A bet counts on the day it closes.
 ## Every week so far
 | | Profit or loss | Bets | Won | Lost |
 |---|---|---|---|---|
-| 28 Dec to 03 Jan | ▲ +$436.04 | 332 | 324 | 8 |
+| 28 Dec to 03 Jan | ▲ +$441.82 | 334 | 326 | 8 |
 
 ## Trend
 ![Profit of the running strategies](data/paper/balance.svg)
@@ -64,7 +64,7 @@ Each has its own $10,000 and $100 bets. With 15 tried, some will look good by lu
 | Favourites | +$36.29 | 48 | 1 | 20 | too early |
 | Favourites from 90c | +$201.31 | 118 | 5 | 46 | too early |
 | Favourites with exits | +$45.16 | 34 | 1 | 16 | too early |
-| Hourly: crypto | +$85.49 | 80 | 1 | 34 | too early |
+| Hourly: crypto | +$91.27 | 82 | 1 | 35 | too early |
 | Hourly: stocks | +$8.72 | 4 | 0 | 2 | too early |
 | Hourly: oil, gold, temperature | +$59.06 | 48 | 0 | 29 | too early |
 | Late favourites | -$4.75 | 131 | 2 | 36 | retired 1 Jan |
@@ -98,6 +98,8 @@ The same bets at bigger sizes, buying only what was really on offer:
 ## Last 20 bets
 | Closed (UTC) | Strategy | Market | Side | Price | Bet | Result |
 |---|---|---|---|---|---|---|
+| 02 Jan 07:00 | Hourly: crypto | SOL | yes | 98.0c | $100 | +$1.90 |
+| 02 Jan 07:00 | Hourly: crypto | ETH | no | 96.0c | $100 | +$3.88 |
 | 02 Jan 06:30 | Favourites from 90c | XRP | no | 91.8c | $14 | +$1.15 |
 | 02 Jan 06:00 | Hourly: oil, gold, temperature | NYC TEMP | no | 99.0c | $100 | +$0.94 |
 | 02 Jan 06:00 | Hourly: crypto | SOL | no | 97.0c | $40 | +$1.14 |
@@ -116,5 +118,3 @@ The same bets at bigger sizes, buying only what was really on offer:
 | 02 Jan 04:45 | Favourites from 90c | BNB | no | 91.3c | $100 | +$8.87 |
 | 02 Jan 04:45 | Favourites from 90c | HYPE | no | 91.9c | $60 | +$4.92 |
 | 02 Jan 04:45 | Favourites from 90c | XRP | no | 92.8c | $1 | +$0.06 |
-| 02 Jan 04:45 | Favourites | NEAR | no | 96.1c | $100 | +$3.78 |
-| 02 Jan 04:00 | Hourly: oil, gold, temperature | MIAMI TEMP | yes | 99.0c | $89 | +$0.83 |
