@@ -239,7 +239,7 @@ def test_the_trial_can_never_lose_more_than_its_limit_even_if_every_open_bet_los
 def test_nothing_is_sent_while_switched_off(fake, tmp_path, monkeypatch):
     monkeypatch.setattr(real, "HOME", tmp_path)
     monkeypatch.setattr(real, "quotes", lambda body, close: snap(3).drop(columns=["shard", "prev_move"]))
-    monkeypatch.setattr(fake.api, "get", lambda path, **q: {"markets": [{"ticker": f"T{i}", "exchange_index": 2} for i in range(3)]})
+    monkeypatch.setattr(fake.api, "get", lambda path, tries=4, **q: {"markets": [{"ticker": f"T{i}", "exchange_index": 2} for i in range(3)]})
     book = real.Book(tmp_path / "o.jsonl")
     assert all("would buy" in x for x in real.trade(fake.api, book, {2: 500.0}, NOW)) and fake.posts == 0 and not book.orders()
     (tmp_path / "ON").touch()
@@ -271,6 +271,19 @@ def test_losing_sight_of_the_orders_switches_it_off(tmp_path, monkeypatch):
     (tmp_path / "ON").touch()
     real.tidy(Api(), book, CLOSE + pd.Timedelta(minutes=2))
     assert not real.is_on() and book.orders()["T-yes"]["result"] == "no"
+
+
+def test_a_read_is_repeated_when_kalshi_is_busy(monkeypatch):
+    answers = iter([real.Refused("too_many_requests"), real.Unknown("timeout"), {"ok": 1}])
+    def call(*a, **k):
+        x = next(answers)
+        if isinstance(x, Exception):
+            raise x
+        return x
+    api = real.Kalshi("http://x")
+    monkeypatch.setattr(api, "call", call)
+    monkeypatch.setattr(real.time, "sleep", lambda s: None)
+    assert api.get("/markets") == {"ok": 1}
 
 
 def test_money_is_read_shard_by_shard(fake):

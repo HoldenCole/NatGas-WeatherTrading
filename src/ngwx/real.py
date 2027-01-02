@@ -96,15 +96,15 @@ class Kalshi:
 
     def get(self, path: str, tries: int = 4, **query) -> dict | None:
         """A read can be repeated safely. None if Kalshi did not answer."""
-        for n in range(tries):
+        for _ in range(tries):
             try:
                 return self.call("GET", path, query)
             except Unknown:
-                time.sleep(0.7)
+                pass
             except Refused as e:
                 if str(e) != "too_many_requests":
                     raise
-                time.sleep(1 + n)
+            time.sleep(0.7)
         return None
 
 
@@ -323,7 +323,7 @@ def turn_off(why: str) -> None:
 def trade(api: Kalshi, book: Book, cash: dict, now: pd.Timestamp) -> list[str]:
     """One look at the market at minute 5, and the orders it leads to."""
     close = now.floor("15min") + pd.Timedelta(minutes=15)
-    body = api.get("/markets", limit=100, tickers=",".join(ticker_for(a, close) for a in SERIES))
+    body = api.get("/markets", 12, limit=100, tickers=",".join(ticker_for(a, close) for a in SERIES))      # as patient as paper
     snap = quotes(body, close)
     if snap is None:
         return ["no data"]
@@ -357,7 +357,11 @@ def run() -> None:
         sys.exit("It is already running.")
     api, book, site = connect()
     print(f"Watching the {site} site. Real bets are {'ON' if is_on() else 'off'}.", flush=True)
-    cash: dict | None = None
+    try:
+        cash = money_by_shard(api)
+    except Refused as e:
+        cash = None
+        print("Kalshi refused:", e, flush=True)
     while True:
         time.sleep(60 - time.time() % 60 + 0.2)                       # just after each minute ends, like the paper trader
         now = pd.Timestamp.now("UTC").floor("min")
