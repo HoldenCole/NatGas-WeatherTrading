@@ -61,7 +61,7 @@ class Fake:
             def do_GET(self):
                 self.signed()
                 if "/portfolio/orders" in self.path:
-                    return self.reply(200, {"orders": [{"order_id": o["order_id"], "client_order_id": c} for c, o in fake.orders.items()], "cursor": ""})
+                    return self.reply(200, {"orders": [{"order_id": o["order_id"], "client_order_id": c, "status": "executed", "fill_count_fp": f"{o['filled']:.2f}"} for c, o in fake.orders.items()], "cursor": ""})
                 if "/portfolio/fills" in self.path:
                     o = next(o for o in fake.orders.values() if f"order_id={o['order_id']}&" in self.path + "&")
                     side = "yes" if o["side"] == "bid" else "no"
@@ -69,7 +69,7 @@ class Fake:
                         side = "no" if side == "yes" else "yes"
                     yes = float(o["price"])
                     fills = [{"count_fp": f"{o['filled']:.2f}", "yes_price_dollars": f"{yes:.4f}", "no_price_dollars": f"{1 - yes:.4f}",
-                              "outcome_side": side, "fee_cost": f"{0.003 * o['filled']:.6f}"}] if o["filled"] else []
+                              "outcome_side": side, "fee_cost": f"{0.003 * o['filled']:.6f}"}] if o["filled"] and fake.mode != "lagging" else []
                     return self.reply(200, {"fills": fills, "cursor": ""})
                 if "/portfolio/balance" in self.path:
                     return self.reply(200, {"balance_breakdown": [{"exchange_index": 0, "balance": "1.00"}, {"exchange_index": 2, "balance": "499.00"}]})
@@ -129,6 +129,53 @@ def test_a_lost_answer_counts_as_at_risk_and_is_looked_up_not_sent_again(fake, t
     fake.mode = "fill"
     assert real.confirm(fake.api, book, NOW) is None
     assert book.orders()["T-yes"]["status"] == "checked" and book.orders()["T-yes"]["filled"] == 10 and fake.posts == 1
+
+
+def test_a_lost_answer_with_lagging_fills_stays_at_risk(fake, tmp_path):
+    fake.mode = "lose answer"
+    book = real.Book(tmp_path / "o.jsonl")
+    real.place(fake.api, book, bet())
+    fake.mode, now = "lagging", pd.Timestamp.now("UTC")
+    assert real.confirm(fake.api, book, now) is None
+    assert book.orders()["T-yes"]["status"] == "unknown" and real.standing(book.orders(), NOW)["open"] > 9.6
+    assert "Kalshi lists 0 bought" in real.confirm(fake.api, book, now + pd.Timedelta(minutes=6))
+
+
+def test_a_line_cut_short_by_a_crash_is_skipped_and_the_next_one_survives(tmp_path):
+    book = real.Book(tmp_path / "o.jsonl")
+    book.add(**bet("A"), status="sent")
+    with book.path.open("a") as f:
+        f.write('{"ticker": "A", "status": "fil')
+    assert real.standing(book.orders(), NOW)["open"] > 9.6
+    book.add(**bet("B"), status="sent")
+    assert set(book.orders()) == {"A", "B"}
+
+
+def test_an_answer_cut_off_halfway_is_unknown(fake, tmp_path, monkeypatch):
+    import http.client
+    def cut(*a, **k):
+        raise http.client.IncompleteRead(b"{")
+    monkeypatch.setattr(real.urllib.request, "urlopen", cut)
+    book = real.Book(tmp_path / "o.jsonl")
+    real.place(fake.api, book, bet())
+    assert book.orders()["T-yes"]["status"] == "unknown"
+
+
+def test_a_contract_settled_at_a_value_pays_that_value(tmp_path):
+    class Api:
+        def get(self, path, **q):
+            return {"markets": [{"ticker": t, "result": "scalar", "status": "finalized", "settlement_value_dollars": "0.3000"} for t in q["tickers"].split(",")]}
+    book = real.Book(tmp_path / "o.jsonl")
+    for t, side in (("Y", "yes"), ("N", "no")):
+        book.add(**bet(t, side), status="checked", filled=10.0, price=0.96, paid_fee=0.0)
+    real.results(Api(), book, CLOSE + pd.Timedelta(minutes=2))
+    o = book.orders()
+    assert real.profit(o["Y"]) == pytest.approx(-6.6) and real.profit(o["N"]) == pytest.approx(-2.6)
+
+
+def test_a_bet_without_a_result_counts_as_lost_for_the_daily_limit():
+    o = {"A": bet(entry=NOW - pd.Timedelta(hours=1), exit=NOW - pd.Timedelta(minutes=50)) | {"status": "checked", "filled": 10.0, "price": 0.96, "paid_fee": 0.03}}
+    assert real.standing(o, NOW)["today"] == pytest.approx(-9.63) and real.standing(o, NOW)["profit"] == 0
 
 
 def test_no_connection_is_unknown_and_never_reached_is_settled_later(fake, tmp_path):
@@ -210,6 +257,20 @@ def test_it_switches_off_when_the_trial_is_over(fake, tmp_path, monkeypatch):
         book.add(**bet(f"L{i}"), status="checked", filled=10.0, price=0.96, paid_fee=0.03, result="no")
     real.tidy(fake.api, book, NOW)
     assert not real.is_on() and "loss limit" in (tmp_path / "why-off.txt").read_text()
+
+
+def test_losing_sight_of_the_orders_switches_it_off(tmp_path, monkeypatch):
+    monkeypatch.setattr(real, "HOME", tmp_path)
+    class Api:
+        def get(self, path, **q):
+            if "markets" in path:
+                return {"markets": [{"ticker": "T-yes", "result": "no"}]}
+            raise real.Refused("insufficient_scope:_read_required")
+    book = real.Book(tmp_path / "o.jsonl")
+    book.add(**bet(), status="filled", order_id="x", filled=10.0, price=0.96, paid_fee=0.03)
+    (tmp_path / "ON").touch()
+    real.tidy(Api(), book, CLOSE + pd.Timedelta(minutes=2))
+    assert not real.is_on() and book.orders()["T-yes"]["result"] == "no"
 
 
 def test_money_is_read_shard_by_shard(fake):

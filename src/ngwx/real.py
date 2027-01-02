@@ -12,6 +12,7 @@ and is never sent twice. Nothing here can move or withdraw money.
 """
 import base64
 import fcntl
+import http.client
 import json
 import os
 import sys
@@ -30,6 +31,7 @@ from .quarter_live import decide, quotes, strategies, ticker_for
 
 HOME = Path(os.environ.get("NGWX_REAL_HOME", Path.home() / ".ngwx-real"))
 HOSTS = {"live": "https://api.elections.kalshi.com", "demo": "https://demo-api.kalshi.co"}
+SHARD_PAGE = {"live": "kalshi.com/account/exchange-indexes", "demo": "demo.kalshi.co/account/exchange-indexes"}
 PREFIX = "/trade-api/v2"
 RULE = "favourite"
 MINUTE = 5
@@ -79,17 +81,16 @@ class Kalshi:
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.loads(r.read())
         except urllib.error.HTTPError as e:
-            text = e.read().decode(errors="replace")
             try:
-                error = json.loads(text)
+                error = json.loads(e.read())
                 error = error.get("error", error)
                 code = error.get("code") or error.get("message") or str(e.code)
-            except (ValueError, AttributeError):
+            except (ValueError, AttributeError, OSError, http.client.HTTPException):
                 code = str(e.code)
             # a duplicate id means an order of ours is already there, so that one is not a plain no
             unclear = e.code == 408 or e.code >= 500 or code in ("order_in_progress", "order_already_exists")
             raise (Unknown if unclear else Refused)(code) from None
-        except (OSError, ValueError) as e:                            # dropped line, timeout, or half an answer
+        except (OSError, ValueError, http.client.HTTPException) as e:                            # dropped line, timeout, or half an answer
             raise Unknown(type(e).__name__) from None
 
     def get(self, path: str, tries: int = 4, **query) -> dict | None:
@@ -114,17 +115,24 @@ class Book:
 
     def add(self, **event) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self.lock, self.path.open("a") as f:
-            f.write(json.dumps(event | {"at": f"{pd.Timestamp.now('UTC'):%Y-%m-%d %H:%M:%S}"}, default=str) + "\n")
+        with self.lock, self.path.open("a+b") as f:
+            if f.tell() and (f.seek(-1, 2), f.read(1))[1] != b"\n":
+                f.write(b"\n")                                        # the last line was cut short by a crash
+            f.write((json.dumps(event | {"at": f"{pd.Timestamp.now('UTC'):%Y-%m-%d %H:%M:%S}"}, default=str) + "\n").encode())
             f.flush()
             os.fsync(f.fileno())
 
     def orders(self) -> dict[str, dict]:
-        """Every order by contract, with what is known about it so far. status: sent, unknown, refused, filled or checked."""
+        """Every order by contract, with what is known about it so far. status: sent, unknown, refused, filled or checked.
+        A line cut short by a crash is skipped: without its "sent" line an order was never sent, and without its answer it
+        stays at risk until Kalshi's record settles it."""
         out = {}
         if self.path.exists():
-            for line in self.path.read_text().splitlines():
-                e = json.loads(line)
+            for line in self.path.read_text(errors="replace").splitlines():
+                try:
+                    e = json.loads(line)
+                except ValueError:
+                    continue
                 out.setdefault(e["ticker"], {}).update(e)
         return out
 
@@ -140,14 +148,21 @@ def settled(o: dict) -> bool:
     return bool(o.get("result")) and o["status"] not in ("sent", "unknown")
 
 
+def payout(o: dict) -> float:
+    """What each contract paid: a dollar or nothing, or in between when Kalshi settles at a value."""
+    yes = o.get("value", float(o["result"] == "yes"))
+    return yes if o["side"] == "yes" else 1 - yes
+
+
 def profit(o: dict) -> float:
-    return (o.get("filled", 0) if o["result"] == o["side"] else 0) - cost_of(o)
+    return o.get("filled", 0) * payout(o) - cost_of(o)
 
 
 def standing(orders: dict, now: pd.Timestamp) -> dict:
     done = [o for o in orders.values() if settled(o)]
-    today = [o for o in done if pd.Timestamp(o["entry"]).floor("D") == now.floor("D")]
-    return {"profit": sum(map(profit, done)), "today": sum(map(profit, today)),
+    today = [o for o in orders.values() if pd.Timestamp(o["entry"]).floor("D") == now.floor("D")]
+    late = [o for o in today if not settled(o) and pd.Timestamp(o["exit"]) < now]      # no result yet: counted as lost for the day
+    return {"profit": sum(map(profit, done)), "today": sum(profit(o) for o in today if settled(o)) - sum(map(cost_of, late)),
             "open": sum(cost_of(o) for o in orders.values() if not settled(o)),
             "bets": sum(o.get("filled", 0) > 0 for o in orders.values())}
 
@@ -226,30 +241,34 @@ def confirm(api: Kalshi, book: Book, now: pd.Timestamp) -> str | None:
     for ticker, o in book.orders().items():
         if o["status"] not in ("sent", "unknown", "filled"):
             continue
-        order_id = o.get("order_id")
+        order_id, bought = o.get("order_id"), o.get("filled")
+        age = now - pd.Timestamp(o["at"], tz="UTC")
         if order_id is None:                                          # the answer was lost: look the order up
             found = api.get("/portfolio/orders", ticker=ticker, limit=100)
             if found is None:
                 continue
-            order_id = next((x["order_id"] for x in found["orders"] if x.get("client_order_id") == f"fav-{ticker}"), None)
-            if order_id is None:
-                if now - pd.Timestamp(o["at"], tz="UTC") > pd.Timedelta(minutes=5):
+            mine = next((x for x in found["orders"] if x.get("client_order_id") == f"fav-{ticker}"), None)
+            if mine is None:
+                if pd.Timedelta(minutes=5) < age < pd.Timedelta(days=1):      # older orders may be archived, so stay careful
                     book.add(ticker=ticker, status="refused", why="never reached Kalshi")
                 continue
-        elif not o["filled"]:
-            book.add(ticker=ticker, status="checked")
+            if mine["status"] == "resting":
+                continue
+            order_id, bought = mine["order_id"], float(mine["fill_count_fp"])
+        if not bought:
+            book.add(ticker=ticker, status="checked", order_id=order_id, filled=0.0)
             continue
         page = api.get("/portfolio/fills", order_id=order_id, limit=100)
         if page is None:
             continue
         fills = page["fills"]
         filled = sum(float(f["count_fp"]) for f in fills)
-        if "filled" in o and abs(filled - o["filled"]) > 0.005:
-            if now - pd.Timestamp(o["at"], tz="UTC") < pd.Timedelta(minutes=5):
+        if abs(filled - bought) > 0.005:
+            if age < pd.Timedelta(minutes=5):
                 continue                                              # Kalshi's record can lag a little
-            return f"{ticker}: Kalshi shows {filled:g} bought, the order said {o['filled']:g}"
+            return f"{ticker}: Kalshi lists {filled:g} bought, the order said {bought:g}"
         paid = sum(float(f["count_fp"]) * float(f[f"{o['side']}_price_dollars"]) for f in fills)
-        price = paid / filled if filled else 0.0
+        price = paid / filled
         if any(f["outcome_side"] != o["side"] for f in fills) or filled > o["count"] + 0.005 or price > o["cost"] + 0.0001:
             return f"{ticker}: bought something other than what was ordered"
         book.add(ticker=ticker, status="checked", order_id=order_id, filled=filled, price=round(price, 6),
@@ -264,6 +283,8 @@ def results(api: Kalshi, book: Book, now: pd.Timestamp) -> None:
         for m in body.get("markets", []):
             if m.get("result") in ("yes", "no"):
                 book.add(ticker=m["ticker"], result=m["result"])
+            elif m.get("status") in ("determined", "finalized", "settled") and m.get("settlement_value_dollars"):
+                book.add(ticker=m["ticker"], result="value", value=float(m["settlement_value_dollars"]))
 
 
 def money_by_shard(api: Kalshi) -> dict[int, float] | None:
@@ -317,7 +338,10 @@ def trade(api: Kalshi, book: Book, cash: dict, now: pd.Timestamp) -> list[str]:
 
 def tidy(api: Kalshi, book: Book, now: pd.Timestamp) -> None:
     """Between bets: check the orders, collect results, and stop if the trial is over."""
-    wrong = confirm(api, book, now)
+    try:
+        wrong = confirm(api, book, now)
+    except Refused as e:                                              # the limits must keep working without it
+        wrong = f"Kalshi will not show the orders: {e}" if str(e) != "too_many_requests" else None
     results(api, book, now)
     over = wrong or finished(standing(book.orders(), now))
     if over and is_on():
@@ -352,7 +376,7 @@ def run() -> None:
 # ---------- commands
 
 def setup() -> None:
-    HOME.mkdir(parents=True, exist_ok=True)
+    turn_off("setup was run")
     HOME.chmod(0o700)
     site = input("Which site, live or demo? ").strip().lower()
     if site not in HOSTS:
@@ -367,8 +391,6 @@ def setup() -> None:
         load_key(pem)
     except ValueError:
         sys.exit("That is not a complete private key. Nothing was saved.")
-    if is_on():
-        turn_off("the key was changed")
     (HOME / "key.pem").touch(mode=0o600)
     (HOME / "key.pem").write_bytes(pem)
     (HOME / "settings.json").write_text(json.dumps({"site": site, "key_id": key_id}) + "\n")
@@ -394,7 +416,7 @@ def check() -> bool:
         shards.setdefault(m.get("exchange_index") or 0, []).append(m["ticker"][2:].split("15M-")[0])
     for k, names in sorted(shards.items()):
         enough = cash.get(k, 0) >= LIMITS["bet"] * 1.01
-        print(f"  Shard {k} ({', '.join(names)}): " + ("ready" if enough else "NO MONEY, so these are skipped. Move some at kalshi.com/account/exchange-indexes"))
+        print(f"  Shard {k} ({', '.join(names)}): " + ("ready" if enough else f"NO MONEY, so these are skipped. Move some at {SHARD_PAGE[site]}"))
     return any(cash.get(k, 0) >= LIMITS["bet"] * 1.01 for k in shards)
 
 
@@ -446,11 +468,11 @@ def compare(orders: dict) -> dict:
     n = sum(o["count"] for o in done)
     if not n:
         return {"bets": 0}
-    paper = sum(o["count"] * ((o["side"] == o["result"]) - o["cost"]) - float(fee(o["count"], o["cost"])) for o in done)
+    paper = sum(o["count"] * (payout(o) - o["cost"]) - float(fee(o["count"], o["cost"])) for o in done)
     real = sum(map(profit, done))
     share, gap = sum(o.get("filled", 0) for o in done) / n, 100 * (paper - real) / n
     missed = [o for o in done if not o.get("filled")]
-    return {"bets": sum(o.get("filled", 0) > 0 for o in done), "sent": len(done), "missed": len(missed), "missed_won": sum(o["side"] == o["result"] for o in missed),
+    return {"bets": sum(o.get("filled", 0) > 0 for o in done), "sent": len(done), "missed": len(missed), "missed_won": sum(payout(o) > 0.5 for o in missed),
             "share": share, "real": real, "paper": paper, "gap": gap, "trusted": share >= 0.90 and gap <= 0.5}
 
 

@@ -296,7 +296,7 @@ second question only. The 30-day test and the 2.7 bar still decide the first.
 
 - **What it trades:** Favourites exactly as frozen, at the same minute as paper. Nothing else.
 - **Bet:** $10, whole contracts, never more than was on offer. Each order is "fill now or cancel" at the asking price seen, never higher.
-- **Limits:** no new bets after losing $30 in a UTC day. A bet is refused if losing everything open plus that bet would take the
+- **Limits:** no new bets after losing $30 in a UTC day; bets already open can take that day further down. A bet is refused if losing everything open plus that bet would take the
   trial below -$150, so $150 is the most it can lose, fees included. It switches itself off there, and after 200 filled bets.
 - **Off by default.** It only trades after the user types START on the machine that runs it, and `off` stops it. When off, it
   prints what it would have done. It can place orders only; it cannot move or withdraw money.
