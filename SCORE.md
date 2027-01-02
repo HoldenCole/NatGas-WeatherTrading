@@ -1,8 +1,8 @@
-# Paper trading: +$900.60 from the 6 running strategies
+# Paper trading: +$921.27 from the 6 running strategies
 
-**11 bets placed in the last hour, 926 in total.** Latest: Favourites with exits, ETH, 19:05 UTC.
+**13 bets placed in the last hour, 933 in total.** Latest: Hourly: oil, gold, temperature, MIAMI TEMP, 19:20 UTC.
 
-Updated 02 January 2027 19:18 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
+Updated 02 January 2027 19:33 UTC, every 15 minutes while the paper trader runs. Paper money only; no real orders.
 
 Favourites, the main strategy, stands at $10,083.66. It only bets when a price reaches 95c five minutes in, so its line can stay flat for hours.
 
@@ -18,11 +18,11 @@ This counts one $10,000 account: Favourites plus the three hourly strategies, $1
 ## Profit and loss
 | | Profit or loss | Bets | Won | Lost |
 |---|---|---|---|---|
-| **Today**, Sat 02 Jan | ▲ +$487.44 | 142 | 142 | 0 |
-| **This week**, from Mon 28 Dec | ▲ +$900.60 | 465 | 457 | 8 |
-| **Total**, from Wed 30 Dec | ▲ +$900.60 | 465 | 457 | 8 |
+| **Today**, Sat 02 Jan | ▲ +$508.11 | 145 | 145 | 0 |
+| **This week**, from Mon 28 Dec | ▲ +$921.27 | 468 | 460 | 8 |
+| **Total**, from Wed 30 Dec | ▲ +$921.27 | 468 | 460 | 8 |
 | The 9 retired strategies | ▼ -$2,040.76 | 367 | 261 | 106 |
-| Everything, retired included | ▼ -$1,140.16 | 832 | 718 | 114 |
+| Everything, retired included | ▼ -$1,119.49 | 835 | 721 | 114 |
 
 Days run midnight to midnight, New York time. A bet counts on the day it closes.
 
@@ -30,18 +30,18 @@ Days run midnight to midnight, New York time. A bet counts on the day it closes.
 | Strategy | Wed 30 | Thu 31 | Fri 01 | Sat 02 | Week | Total |
 |---|---|---|---|---|---|---|
 | Favourites | +$24.92 | +$8.64 | -$0.82 | +$50.92 | +$83.66 | +$83.66 |
-| Favourites from 90c | +$0.00 | +$16.33 | +$175.08 | +$281.60 | +$473.02 | +$473.02 |
+| Favourites from 90c | +$0.00 | +$16.33 | +$175.08 | +$302.27 | +$493.69 | +$493.69 |
 | Favourites with exits | +$0.00 | +$5.76 | +$35.85 | +$50.92 | +$92.53 | +$92.53 |
 | Hourly: crypto | +$0.00 | +$51.91 | +$28.64 | +$87.86 | +$168.41 | +$168.41 |
 | Hourly: stocks | +$0.00 | +$8.72 | +$0.00 | +$0.00 | +$8.72 | +$8.72 |
 | Hourly: oil, gold, temperature | +$0.00 | +$18.21 | +$39.91 | +$16.14 | +$74.26 | +$74.26 |
-| **All running** | +$24.92 | +$109.57 | +$278.67 | +$487.44 | +$900.60 | +$900.60 |
+| **All running** | +$24.92 | +$109.57 | +$278.67 | +$508.11 | +$921.27 | +$921.27 |
 | Retired | +$227.35 | -$2,268.11 | +$0.00 | +$0.00 | -$2,040.76 | -$2,040.76 |
 
 ## Every day so far
 | Day | Profit or loss | Running total | Bets | Lost |
 |---|---|---|---|---|
-| Sat 02 Jan | ▲ +$487.44 | +$900.60 | 142 | 0 |
+| Sat 02 Jan | ▲ +$508.11 | +$921.27 | 145 | 0 |
 | Fri 01 Jan | ▲ +$278.67 | +$413.16 | 236 | 7 |
 | Thu 31 Dec | ▲ +$109.57 | +$134.49 | 74 | 1 |
 | Wed 30 Dec | ▲ +$24.92 | +$24.92 | 13 | 0 |
@@ -49,7 +49,7 @@ Days run midnight to midnight, New York time. A bet counts on the day it closes.
 ## Every week so far
 | | Profit or loss | Bets | Won | Lost |
 |---|---|---|---|---|
-| 28 Dec to 03 Jan | ▲ +$900.60 | 465 | 457 | 8 |
+| 28 Dec to 03 Jan | ▲ +$921.27 | 468 | 460 | 8 |
 
 ## Trend
 ![Profit of the running strategies](data/paper/balance.svg)
@@ -62,7 +62,7 @@ Each has its own $10,000 and $100 bets. With 15 tried, some will look good by lu
 | Strategy | Profit | Bets | Lost | Windows | Verdict |
 |---|---|---|---|---|---|
 | Favourites | +$83.66 | 64 | 1 | 28 | too early |
-| Favourites from 90c | +$473.02 | 168 | 5 | 64 | too early |
+| Favourites from 90c | +$493.69 | 171 | 5 | 65 | too early |
 | Favourites with exits | +$92.53 | 50 | 1 | 24 | too early |
 | Hourly: crypto | +$168.41 | 115 | 1 | 47 | too early |
 | Hourly: stocks | +$8.72 | 4 | 0 | 2 | too early |
@@ -98,6 +98,9 @@ The same bets at bigger sizes, buying only what was really on offer:
 ## Last 20 bets
 | Closed (UTC) | Strategy | Market | Side | Price | Bet | Result |
 |---|---|---|---|---|---|---|
+| 02 Jan 19:30 | Favourites from 90c | ZEC | no | 90.5c | $100 | +$9.78 |
+| 02 Jan 19:30 | Favourites from 90c | HYPE | no | 94.7c | $41 | +$2.12 |
+| 02 Jan 19:30 | Favourites from 90c | ETH | no | 91.4c | $100 | +$8.77 |
 | 02 Jan 19:15 | Favourites with exits | ETH | no | 95.2c | $100 | +$4.70 |
 | 02 Jan 19:15 | Favourites from 90c | HYPE | no | 92.8c | $56 | +$4.03 |
 | 02 Jan 19:15 | Favourites from 90c | SOL | no | 94.5c | $99 | +$5.39 |
@@ -115,6 +118,3 @@ The same bets at bigger sizes, buying only what was really on offer:
 | 02 Jan 18:00 | Hourly: crypto | BTC | no | 96.0c | $100 | +$3.88 |
 | 02 Jan 18:00 | Favourites with exits | ZEC | yes | 95.8c | $100 | +$4.07 |
 | 02 Jan 18:00 | Favourites with exits | XRP | yes | 97.2c | $99 | +$2.66 |
-| 02 Jan 18:00 | Favourites from 90c | BNB | yes | 92.9c | $99 | +$7.10 |
-| 02 Jan 18:00 | Favourites from 90c | ZEC | yes | 95.8c | $100 | +$4.07 |
-| 02 Jan 18:00 | Favourites from 90c | DOGE | yes | 91.3c | $100 | +$8.87 |
