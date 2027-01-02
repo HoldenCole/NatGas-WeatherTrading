@@ -289,3 +289,19 @@ really got filled (40 bets so far). This assumes that the small held-back edge (
 | $250 | $182 | +$1,113 | -$387 to +$2,532 | 79% / 72% / 56% | 16% |
 
 The past days had about 33 bets each; the first two live days had 16 (with a 1h40 gap in watching) and 24. At that pace the average month is roughly 40% lower.
+
+### Revision 3g: a small real-money trial (2 January 2027, approved by the user)
+Paper can show whether Favourites has an edge; only real orders show whether they fill like the paper ones. The trial answers the
+second question only. The 30-day test and the 2.7 bar still decide the first.
+
+- **What it trades:** Favourites exactly as frozen, at the same minute as paper. Nothing else.
+- **Bet:** $10, whole contracts, never more than was on offer. Each order is "fill now or cancel" at the asking price seen, never higher.
+- **Limits:** no new bets after losing $30 in a UTC day. A bet is refused if losing everything open plus that bet would take the
+  trial below -$150, so $150 is the most it can lose, fees included. It switches itself off there, and after 200 filled bets.
+- **Off by default.** It only trades after the user types START on the machine that runs it, and `off` stops it. When off, it
+  prints what it would have done. It can place orders only; it cannot move or withdraw money.
+- **Unknown outcomes:** every order is written down before it is sent and is never sent twice. If an answer is lost, the full bet
+  counts as at risk until Kalshi's own record says what happened. If Kalshi's record disagrees with what was ordered, it switches off.
+- **Private:** the key, orders and results stay on that machine, outside this public repository.
+- **Judged once, after 200 filled bets,** against the paper version of the same bets from the same quotes. The paper fills can be
+  trusted if real orders filled at least 90% of the contracts paper counted, and real profit is at most 0.5c a contract worse.

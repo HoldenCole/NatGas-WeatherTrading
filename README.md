@@ -100,6 +100,10 @@ laptop's lid still pauses it.
 
 The daily weather recording (`python -m ngwx.record`, `data/recorded/`) ran once, on 30 December 2026, and was replaced.
 
+## Real-money trial (off by default)
+`src/ngwx/real.py` can place small real orders for Favourites on a server you control, to check that real orders fill like the paper
+ones. It needs a Kalshi key that is never stored here, and it bets only after you type START. Steps: [docs/real-money-trial.md](docs/real-money-trial.md).
+
 ## Known limits
 - Option premiums are Black-Scholes values, not quotes. Costs are assumptions: 8% of value each way plus commission.
 - Storage history includes later revisions by EIA.

@@ -47,7 +47,10 @@ def ticker_for(asset: str, close: pd.Timestamp) -> str:
 
 
 def snapshot(close: pd.Timestamp) -> pd.DataFrame | None:
-    body = fetch("markets?limit=100&tickers=" + ",".join(ticker_for(a, close) for a in SERIES))
+    return quotes(fetch("markets?limit=100&tickers=" + ",".join(ticker_for(a, close) for a in SERIES)), close)
+
+
+def quotes(body: dict | None, close: pd.Timestamp) -> pd.DataFrame | None:
     if not body or not body.get("markets"):
         return None
     now = pd.Timestamp.now("UTC")
