@@ -36,6 +36,7 @@ PREFIX = "/trade-api/v2"
 RULE = "favourite"
 MINUTE = 5
 LATE = 20                       # seconds after the minute; an older quote is not traded
+LOWEST_PRICE = 0.90             # a favourite can never cost less, so a cheaper "favourite" means something is wrong
 LIMITS = {"bet": 10.0, "daily_loss": 30.0, "total_loss": 150.0, "bets": 200}
 
 
@@ -182,7 +183,7 @@ def choose(snap: pd.DataFrame, orders: dict, cash: dict, now: pd.Timestamp, limi
         need, where = count * o["cost"] + float(fee(count, o["cost"])), int(shard[o["ticker"]])
         skip = ("already ordered" if o["ticker"] in orders
                 else "nothing on offer" if count < 1
-                else "price out of range" if not 0.90 <= o["cost"] < 1
+                else "price out of range" if not LOWEST_PRICE <= o["cost"] < 1
                 else "quote too old" if (o["seen"] - now).total_seconds() > LATE
                 else "number of bets reached" if s["bets"] >= limits["bets"]
                 else "daily limit" if s["today"] <= -limits["daily_loss"]
